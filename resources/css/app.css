@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    
+    /* Ciptaloka Brand Palette */
+    --color-cipta-primary: #f26b45;
+    --color-cipta-primary-hover: #e0552f;
+    --color-cipta-primary-active: #c94520;
+    --color-cipta-primary-light: #ffdbd1;
+    --color-cipta-primary-subtle: #fff3f0;
+    --color-cipta-dark: #a93715;
+    --color-cipta-deep: #3b0900;
+    
+    /* Neutrals */
+    --color-cipta-text-heading: #191c1d;
+    --color-cipta-text-body: #58413b;
+    --color-cipta-text-muted: #8c716a;
+    --color-cipta-bg: #f8f9fa;
+    --color-cipta-surface: #ffffff;
+    --color-cipta-surface-subtle: #f3f4f5;
+    --color-cipta-border: #e7e8e9;
+    --color-cipta-divider: #edeeef;
+    
+    /* Accents */
+    --color-cipta-teal: #006972;
+    --color-cipta-teal-light: #e0f2f1;
+    --color-cipta-green: #047857;
+    --color-cipta-green-deep: #065f46;
+    --color-cipta-green-bg: #ecfdf5;
+    --color-cipta-amber: #b45309;
+    --color-cipta-amber-light: #fef3c7;
+    --color-cipta-blue: #0e629f;
+    --color-cipta-blue-light: #d1e4ff;
+    --color-cipta-red: #ba1a1a;
+    --color-cipta-red-light: #fee2e2;
+
+    /* Elevation */
+    --shadow-cipta-card: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+    --shadow-cipta-card-hover: 0px 4px 12px -2px rgba(0, 0, 0, 0.08);
+    --shadow-cipta-dock: 0px -4px 20px 0px rgba(0, 0, 0, 0.08);
+    --shadow-cipta-float: 0px 10px 25px -5px rgba(242, 107, 69, 0.3);
+}
+
+/* Custom Utilities for Prototype Smoothness */
+[x-cloak] { display: none !important; }
+
+/* Custom Scrollbar for Prototype */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}

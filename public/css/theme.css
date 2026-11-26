@@ -1,0 +1,46 @@
+/**
+ * Ciptaloka ThemeData CSS Variables
+ * Extracted from Figma Panorama 102:2
+ */
+:root {
+  /* Brand */
+  --cipta-brand-primary: #F26B45;
+  --cipta-brand-primary-hover: #E0552F;
+  --cipta-brand-primary-active: #C94520;
+  --cipta-brand-primary-light: #FFDBD1;
+  --cipta-brand-primary-subtle: #FFF3F0;
+  --cipta-brand-dark: #A93715;
+  --cipta-brand-deep: #3B0900;
+
+  /* Neutrals */
+  --cipta-neutral-heading: #191C1D;
+  --cipta-neutral-body: #58413B;
+  --cipta-neutral-muted: #8C716A;
+  --cipta-neutral-canvas: #F8F9FA;
+  --cipta-neutral-surface: #FFFFFF;
+  --cipta-neutral-surface-subtle: #F3F4F5;
+  --cipta-neutral-border: #E7E8E9;
+  --cipta-neutral-divider: #EDEEEF;
+
+  /* Accents */
+  --cipta-accent-teal: #006972;
+  --cipta-accent-teal-light: #E0F2F1;
+  --cipta-accent-green: #047857;
+  --cipta-accent-green-deep: #065F46;
+  --cipta-accent-green-subtle: #ECFDF5;
+  --cipta-accent-amber: #B45309;
+  --cipta-accent-amber-light: #FEF3C7;
+  --cipta-accent-blue: #0E629F;
+  --cipta-accent-blue-light: #D1E4FF;
+  --cipta-accent-red: #BA1A1A;
+  --cipta-accent-red-light: #FEE2E2;
+
+  /* Typography */
+  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Elevation Shadows */
+  --shadow-card: 0px 1px 3px 0px rgba(0, 0, 0, 0.05);
+  --shadow-card-hover: 0px 4px 12px -2px rgba(0, 0, 0, 0.08);
+  --shadow-dock: 0px -4px 20px 0px rgba(0, 0, 0, 0.08);
+  --shadow-float: 0px 10px 25px -5px rgba(242, 107, 69, 0.3);
+}
