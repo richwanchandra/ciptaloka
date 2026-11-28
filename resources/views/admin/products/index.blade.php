@@ -77,6 +77,8 @@
                     <td class="px-5 py-3">
                         @if(auth()->user()->role !== 'staff')
                         <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.products.studio-config.edit', $product) }}"
+                               class="text-xs px-3 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50">Studio</a>
                             <a href="{{ route('admin.products.edit', $product) }}"
                                class="text-xs px-3 py-1 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Edit</a>
                             <form method="POST" action="{{ route('admin.products.toggle', $product) }}">

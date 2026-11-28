@@ -2,11 +2,15 @@
     <x-navbar variant="subpage" title="Pratinjau Desain" :backUrl="route('studio', ['product' => $productSlug])" />
 
     <div class="px-4 py-3 flex-1 flex flex-col gap-4 pb-28"
-         x-data="{ selectedColor: {{ Js::from($selectedVariant?->color_name ?? $colors[0]['name'] ?? 'Putih') }}, selectedColorHex: {{ Js::from($selectedVariant?->color_hex ?? $colors[0]['hex'] ?? '#FFFFFF') }}, previewType: {{ Js::from($previewType) }}, get colorHex() { return this.selectedColorHex; } }">
+         x-data="{ selectedColor: {{ Js::from($selectedColor) }}, selectedColorHex: {{ Js::from($selectedColorHex) }}, previewType: {{ Js::from($previewType) }}, get colorHex() { return this.selectedColorHex; } }">
         <div class="bg-white rounded-xl p-3 border border-slate-100 text-xs">
             <strong class="text-[#191c1d]">{{ $product->name }}</strong>
             <p class="text-[#58413b] mt-0.5">{{ $product->material }} · {{ $product->print_area_spec }}</p>
-            <p class="mt-1 font-bold text-[#f26b45]">Warna: {{ $selectedVariant?->color_name ?? '-' }} @if($selectedVariant && in_array($previewType,['shirt','hoodie'])) · Ukuran: {{ $selectedVariant->size }} @endif</p>
+            <p class="mt-1 font-bold text-[#f26b45]">
+                Warna: {{ $selectedColor }}
+                @if($selectedSize && in_array($previewType,['shirt','hoodie'])) · Ukuran: {{ $selectedSize }} @endif
+                @if($design?->deviceModel) · {{ $design->deviceModel->brand }} {{ $design->deviceModel->model_name }} @endif
+            </p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
@@ -36,21 +40,25 @@
                 <path :fill="colorHex" stroke="#00000033" stroke-width="3" d="M130 82 Q200 68 270 82 L258 318 Q252 352 200 354 Q148 352 142 318 Z"/>
                 <ellipse cx="200" cy="82" rx="70" ry="16" :fill="colorHex"/>
             </svg>
+            <svg x-show="previewType === 'photo-print'" data-preview="photo-print" viewBox="0 0 400 400" class="w-full h-full">
+                <rect x="64" y="44" width="272" height="312" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="14"/>
+                <rect x="84" y="64" width="232" height="272" :fill="colorHex" stroke="#cbd5e1" stroke-width="2"/>
+            </svg>
 
-            <div class="{{ $safeArea['classes'] }} z-10 border-2 border-dashed border-[#f26b45] flex items-center justify-center overflow-hidden p-2 bg-white/70"
-                 data-safe-area="{{ $previewType }}"
-                 data-safe-label="{{ $safeArea['label'] }}">
+            <div class="absolute z-10 border-2 border-dashed border-[#f26b45] rounded-xl flex items-center justify-center overflow-hidden p-2 bg-transparent"
+                 style="top:{{ $printSide['area_top_pct'] ?? 20 }}%; left:{{ $printSide['area_left_pct'] ?? 25 }}%; width:{{ $printSide['area_width_pct'] ?? 50 }}%; height:{{ $printSide['area_height_pct'] ?? 60 }}%;"
+                 data-safe-area="{{ $previewType }}">
                 <div class="relative flex h-full w-full flex-col items-center justify-center gap-1 text-center"
                      style="transform: rotate({{ $design?->rotation ?? 0 }}deg) scale({{ $design?->scale ?? 1 }});">
                     @if($design)
+                        @if($design->metadata['studio_asset']['file_url'] ?? null)
+                            <img src="{{ $design->metadata['studio_asset']['file_url'] }}" alt="Clipart" class="max-h-[35%] max-w-[60%] object-contain">
+                        @endif
+                        @if($design->metadata['uploaded_image_url'] ?? $design->preview_image_url ?? null)
+                            <img src="{{ $design->metadata['uploaded_image_url'] ?? $design->preview_image_url }}" alt="Gambar desain pelanggan" class="max-h-[80%] max-w-[88%] w-full object-contain" data-saved-upload>
+                        @endif
                         @if($design->custom_text)
                             <span class="max-w-full break-words text-sm font-black tracking-tight uppercase" style="color: {{ $design->text_color }};" data-saved-text="{{ $design->custom_text }}">{{ $design->custom_text }}</span>
-                        @endif
-                        @if(($design->metadata['clipart'] ?? null))
-                            <span class="block text-xl" style="color: {{ $design->text_color }};" data-saved-clipart="{{ $design->metadata['clipart'] }}">{{ $design->metadata['clipart'] }}</span>
-                        @endif
-                        @if(($design->metadata['uploaded_image_url'] ?? null))
-                            <img src="{{ $design->metadata['uploaded_image_url'] }}" alt="Gambar desain pelanggan" class="max-h-[55%] max-w-[82%] w-full object-contain" data-saved-upload>
                         @endif
                     @endif
                 </div>
@@ -67,14 +75,17 @@
             <div class="space-y-2 text-xs text-[#58413b]">
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Produk</span><strong class="text-[#191c1d]">{{ $product->name }}</strong></div>
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Bahan</span><strong class="text-[#191c1d]">{{ $product->material }}</strong></div>
-                <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Area Cetak</span><strong class="text-[#191c1d]">{{ $product->print_area_spec }}</strong></div>
+                <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Area Cetak</span><strong class="text-[#191c1d]">{{ $safeArea['label'] }}</strong></div>
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Teknik Cetak</span><strong class="text-[#047857]">{{ $product->print_technique }}</strong></div>
+                @if($design?->metadata['customization_notes'] ?? null)
+                <div class="py-1 text-amber-800 bg-amber-50 rounded-lg px-2.5">Catatan: {{ $design->metadata['customization_notes'] }}</div>
+                @endif
             </div>
         </div>
         </div>
     </div>
 
     @section('bottom-bar')
-        <x-sticky-dock total="{{ $product->formatted_price }}" originalTotal="" discountBadge="Siap Masuk Keranjang" btnText="Simpan ke Keranjang" :btnHref="route('cart.index')" />
+        <x-sticky-dock total="{{ $product->formatted_price }}" originalTotal="" discountBadge="Siap Masuk Keranjang" btnText="Lihat di Keranjang" :btnHref="route('cart.index', $design ? ['design' => $design->id] : [])" />
     @endsection
 </x-layouts.app>

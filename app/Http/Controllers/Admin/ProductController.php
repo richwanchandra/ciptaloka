@@ -8,11 +8,13 @@ use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\StudioConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
+    public function __construct(private StudioConfigService $configService) {}
     public function index(Request $request)
     {
         $query = Product::with('category');
@@ -75,6 +77,7 @@ class ProductController extends Controller
         $product->update($data);
 
         ActivityLog::log('updated', 'Product', $product->id, $old, $data);
+        $this->configService->flushProduct($product->slug);
 
         return redirect()->route('admin.products.index')
             ->with('success', "Produk \"{$product->name}\" berhasil diperbarui.");
@@ -84,8 +87,10 @@ class ProductController extends Controller
     {
         abort_if(auth()->user()->role === 'staff', 403, 'Staff tidak memiliki izin menghapus produk.');
         $name = $product->name;
+        $slug = $product->slug;
         ActivityLog::log('deleted', 'Product', $product->id, $product->toArray(), []);
         $product->delete();
+        $this->configService->flushProduct($slug);
 
         return redirect()->route('admin.products.index')
             ->with('success', "Produk \"{$name}\" berhasil dihapus.");
@@ -95,6 +100,7 @@ class ProductController extends Controller
     {
         abort_if(auth()->user()->role === 'staff', 403, 'Staff tidak memiliki izin mengubah status produk.');
         $product->update(['is_active' => ! $product->is_active]);
+        $this->configService->flushProduct($product->slug);
         $status = $product->is_active ? 'diaktifkan' : 'dinonaktifkan';
         return back()->with('success', "Produk berhasil {$status}.");
     }

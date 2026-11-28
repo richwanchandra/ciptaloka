@@ -14,8 +14,11 @@ class Design extends Model
     protected $fillable = [
         'user_id',
         'product_id',
+        'device_model_id',
         'title',
         'preview_image_url',
+        'raw_file_path',
+        'preview_file_path',
         'custom_text',
         'text_color',
         'side',
@@ -38,6 +41,11 @@ class Design extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function deviceModel(): BelongsTo
+    {
+        return $this->belongsTo(DeviceModel::class);
     }
 
     public function orderItems(): HasMany

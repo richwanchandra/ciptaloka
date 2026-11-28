@@ -48,11 +48,57 @@ $badge = fn($s) => match($s) {
                     </tr></thead>
                     <tbody class="divide-y divide-gray-50">
                         @foreach($order->items as $item)
+                        @php
+                            $prodSnap = $item->product_snapshot ?? [];
+                            $desSnap = $item->design_snapshot ?? [];
+                            $previewUrl = $item->preview_image_path
+                                ? '/storage/' . ltrim($item->preview_image_path, '/')
+                                : ($item->design?->preview_file_path
+                                    ? '/storage/' . ltrim($item->design->preview_file_path, '/')
+                                    : ($item->design?->metadata['uploaded_image_url'] ?? $item->image_url));
+                            $hasRaw = (bool) ($item->raw_file_path ?? $item->design?->raw_file_path);
+                            $hasPreview = (bool) ($item->preview_image_path ?? $item->design?->preview_file_path ?? $item->design?->metadata['uploaded_image_url'] ?? null);
+                        @endphp
                         <tr>
-                            <td class="px-4 py-3 text-gray-700">{{ $item->product->name ?? 'Produk dihapus' }}</td>
-                            <td class="px-4 py-3 text-right text-gray-600">{{ $item->quantity }}</td>
-                            <td class="px-4 py-3 text-right font-medium text-gray-700">
-                                Rp{{ number_format($item->unit_price * $item->quantity, 0, ',', '.') }}
+                            <td class="px-4 py-3 text-gray-700">
+                                <div class="flex items-start gap-3">
+                                    @if($previewUrl)
+                                        <img src="{{ $previewUrl }}" alt="Preview Desain" class="w-16 h-16 rounded-lg object-contain border border-gray-200 bg-gray-50 shrink-0">
+                                    @endif
+                                    <div class="space-y-1">
+                                        <div class="font-semibold text-gray-800">{{ $prodSnap['name'] ?? $item->product_name ?? $item->product?->name ?? 'Produk Custom' }}</div>
+                                        <div class="text-xs text-gray-500">
+                                            {{ $item->variant_description }}
+                                            @if(!empty($prodSnap['device_model']))
+                                                • HP: <strong>{{ $prodSnap['device_brand'] ?? '' }} {{ $prodSnap['device_model'] }}</strong>
+                                            @endif
+                                        </div>
+                                        @if(!empty($desSnap['custom_text']) || $item->design?->custom_text)
+                                            <div class="text-xs text-gray-600">Teks: "<span class="font-semibold">{{ $desSnap['custom_text'] ?? $item->design?->custom_text }}</span>"</div>
+                                        @endif
+                                        @if($item->customization_notes)
+                                            <div class="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded">Catatan: {{ $item->customization_notes }}</div>
+                                        @endif
+                                        <div class="flex flex-wrap gap-2 pt-1">
+                                            @if($hasRaw)
+                                                <a href="{{ route('admin.orders.design.download', [$order, $item, 'raw']) }}"
+                                                   class="text-[11px] font-semibold px-2.5 py-1 rounded bg-orange-50 text-primary border border-orange-200 hover:bg-orange-100">
+                                                    ↓ Unduh File Raw
+                                                </a>
+                                            @endif
+                                            @if($hasPreview)
+                                                <a href="{{ route('admin.orders.design.download', [$order, $item, 'preview']) }}"
+                                                   class="text-[11px] font-semibold px-2.5 py-1 rounded bg-gray-100 text-gray-700 hover:bg-gray-200">
+                                                    ↓ Unduh Preview
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-right text-gray-600 align-top">{{ $item->quantity }}</td>
+                            <td class="px-4 py-3 text-right font-medium text-gray-700 align-top">
+                                Rp{{ number_format(($item->subtotal ?: ($item->price * $item->quantity)), 0, ',', '.') }}
                             </td>
                         </tr>
                         @endforeach

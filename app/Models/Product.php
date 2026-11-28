@@ -29,6 +29,9 @@ class Product extends Model
         'etd_days',
         'print_area_spec',
         'is_featured',
+        'is_customizable',
+        'requires_device_model',
+        'mockup_type',
         'is_active',
     ];
 
@@ -38,6 +41,8 @@ class Product extends Model
         'rating' => 'float',
         'reviews_count' => 'integer',
         'is_featured' => 'boolean',
+        'is_customizable' => 'boolean',
+        'requires_device_model' => 'boolean',
         'is_active' => 'boolean',
     ];
 
@@ -49,6 +54,16 @@ class Product extends Model
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class);
+    }
+
+    public function printSides(): HasMany
+    {
+        return $this->hasMany(ProductPrintSide::class);
+    }
+
+    public function deviceModels(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(DeviceModel::class, 'device_model_product');
     }
 
     public function designs(): HasMany

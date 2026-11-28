@@ -14,6 +14,8 @@ class OrderItem extends Model
         'order_id',
         'product_id',
         'design_id',
+        'product_snapshot',
+        'design_snapshot',
         'product_name',
         'variant_description',
         'print_side',
@@ -21,12 +23,17 @@ class OrderItem extends Model
         'quantity',
         'subtotal',
         'image_url',
+        'raw_file_path',
+        'preview_image_path',
+        'customization_notes',
     ];
 
     protected $casts = [
         'price' => 'integer',
         'quantity' => 'integer',
         'subtotal' => 'integer',
+        'product_snapshot' => 'array',
+        'design_snapshot' => 'array',
     ];
 
     public function order(): BelongsTo

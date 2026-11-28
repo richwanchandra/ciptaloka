@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\ActivityLog;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminOrderController extends Controller
 {
@@ -41,8 +43,31 @@ class AdminOrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['user', 'items.product', 'statusLogs']);
+        $order->load(['user', 'items.product', 'items.design.deviceModel', 'statusLogs']);
         return view('admin.orders.show', compact('order'));
+    }
+
+    public function downloadDesignFile(Order $order, OrderItem $orderItem, string $type)
+    {
+        abort_unless($orderItem->order_id === $order->id, 404);
+        abort_unless(in_array($type, ['raw', 'preview'], true), 404);
+
+        $path = $type === 'raw'
+            ? ($orderItem->raw_file_path ?? $orderItem->design?->raw_file_path)
+            : ($orderItem->preview_image_path ?? $orderItem->design?->preview_file_path ?? $orderItem->design?->metadata['uploaded_image_url'] ?? null);
+
+        if ($path) {
+            $relative = ltrim(str_replace('/storage/', '', $path), '/');
+            if (Storage::disk('public')->exists($relative)) {
+                $ext = pathinfo($relative, PATHINFO_EXTENSION) ?: 'png';
+                return Storage::disk('public')->download(
+                    $relative,
+                    "{$order->order_number}-item-{$orderItem->id}-{$type}.{$ext}"
+                );
+            }
+        }
+
+        abort(404, 'File desain belum tersedia untuk diunduh.');
     }
 
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order)

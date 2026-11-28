@@ -416,5 +416,7 @@ class DatabaseSeeder extends Seeder
                 'resolution_notes' => 'Tim QA Ciptaloka sedang meninjau foto bukti komplain.',
             ]
         );
+
+        $this->call(StudioSeeder::class);
     }
 }

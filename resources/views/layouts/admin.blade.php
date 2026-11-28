@@ -145,6 +145,16 @@
                         <i data-lucide="tags" class="w-5 h-5 text-gray-400"></i>
                         <span class="flex-1">Kategori</span>
                     </a>
+                    <a href="{{ route('admin.studio-assets.index') }}"
+                       class="sidebar-link {{ request()->routeIs('admin.studio-assets.*') ? 'active' : '' }}">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-gray-400"></i>
+                        <span class="flex-1">Aset &amp; Clipart</span>
+                    </a>
+                    <a href="{{ route('admin.device-models.index') }}"
+                       class="sidebar-link {{ request()->routeIs('admin.device-models.*') ? 'active' : '' }}">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-gray-400"></i>
+                        <span class="flex-1">Tipe Perangkat</span>
+                    </a>
                 </div>
             </div>
 
