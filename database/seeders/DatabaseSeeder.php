@@ -74,42 +74,42 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Kaos & Jaket',
                 'slug' => 'kaos-jaket',
                 'subtitle' => '30+ Varian',
-                'image_url' => 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-images.s3.amazonaws.com/public/jolRRB43Pm3JGZvygRBL.jpg',
                 'sort_order' => 1,
             ],
             [
                 'name' => 'Mug & Botol',
                 'slug' => 'mug-botol',
                 'subtitle' => 'Tahan Panas',
-                'image_url' => 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-images.s3.amazonaws.com/public/XgNxVZPxRevRJEgbblRK.jpg',
                 'sort_order' => 2,
             ],
             [
                 'name' => 'Aksesoris',
                 'slug' => 'aksesoris',
                 'subtitle' => 'Pin & Gantungan',
-                'image_url' => 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-images.s3.amazonaws.com/public/pyWOJ9P2blbenpmpaMeX.jpg',
                 'sort_order' => 3,
             ],
             [
                 'name' => 'Home Decor',
                 'slug' => 'home-decor',
                 'subtitle' => 'Bantal & Kanvas',
-                'image_url' => 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/OP5zDyBNveK91rg12jv.jpg',
                 'sort_order' => 4,
             ],
             [
                 'name' => 'Cetak Foto',
                 'slug' => 'cetak-foto',
                 'subtitle' => 'Pigura & Polaroid',
-                'image_url' => 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-images.s3.amazonaws.com/public/NoWZpKRdezPBApmpaMeX.jpg',
                 'sort_order' => 5,
             ],
             [
                 'name' => 'Casing HP',
                 'slug' => 'casing-hp',
                 'subtitle' => 'Semua Tipe',
-                'image_url' => 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/5Vbx5owp4QzbaglwAwqV.jpg',
                 'sort_order' => 6,
             ],
         ];
@@ -130,7 +130,7 @@ class DatabaseSeeder extends Seeder
                 'min_order' => 1,
                 'rating' => 4.9,
                 'reviews_count' => 1240,
-                'image_url' => 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/ngzd6w65d6n3xYzZvm9.jpg',
                 'print_technique' => 'Sablon Digital DTF HD',
                 'material' => '100% Cotton Combed 30s Reaktif',
                 'etd_days' => '1 - 3 hari kerja',
@@ -146,7 +146,7 @@ class DatabaseSeeder extends Seeder
                 'min_order' => 1,
                 'rating' => 4.8,
                 'reviews_count' => 840,
-                'image_url' => 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/RPvjyLvVRmv3JQrBbZbj.jpg',
                 'print_technique' => 'Digital Sublimation High-Gloss',
                 'material' => 'Keramik Tebal Ber-SNI',
                 'etd_days' => '1 - 2 hari kerja',
@@ -162,7 +162,7 @@ class DatabaseSeeder extends Seeder
                 'min_order' => 1,
                 'rating' => 4.8,
                 'reviews_count' => 512,
-                'image_url' => 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=600&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/xjYRYxdY9vmpZaMGRbKG.jpg',
                 'print_technique' => 'Direct to Film (DTF)',
                 'material' => 'Canvas Premium 12 oz',
                 'etd_days' => '1 - 2 hari kerja',
@@ -178,7 +178,7 @@ class DatabaseSeeder extends Seeder
                 'min_order' => 1,
                 'rating' => 4.9,
                 'reviews_count' => 390,
-                'image_url' => 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/YaXYX29bMzbgLneNG66P.jpg',
                 'print_technique' => 'Sablon Digital DTF',
                 'material' => 'Cotton Fleece 280 GSM',
                 'etd_days' => '2 - 3 hari kerja',
@@ -194,7 +194,7 @@ class DatabaseSeeder extends Seeder
                 'min_order' => 1,
                 'rating' => 4.9,
                 'reviews_count' => 620,
-                'image_url' => 'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?w=600&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/DZMXyrKAoa2V26nlQyKa.jpg',
                 'print_technique' => 'Laser Engraving / UV Print',
                 'material' => 'Stainless Steel 304 Double Wall',
                 'etd_days' => '1 - 3 hari kerja',
@@ -210,7 +210,7 @@ class DatabaseSeeder extends Seeder
                 'min_order' => 1,
                 'rating' => 4.7,
                 'reviews_count' => 410,
-                'image_url' => 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=600&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/5Vbx5owp4QzbaglwAwqV.jpg',
                 'print_technique' => 'UV Emboss High Durability',
                 'material' => 'Hybrid Acrylic + Soft TPU',
                 'etd_days' => '1 - 2 hari kerja',
@@ -224,33 +224,32 @@ class DatabaseSeeder extends Seeder
             $product = Product::updateOrCreate(['slug' => $data['slug']], $data);
             $products[$data['slug']] = $product;
 
-            // Generate variants for Kaos RedMango
-            if ($data['slug'] === 'kaos-redmango') {
-                $colors = [
-                    ['Putih', '#FFFFFF'],
-                    ['Hitam', '#191C1D'],
-                    ['Merah', '#DC2626'],
-                    ['Navy', '#1E3A8A'],
-                    ['Kuning Mustard', '#FBBF24'],
-                ];
-                $sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+            $variantSets = [
+                'kaos-redmango' => [
+                    ['Putih', '#FFFFFF', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
+                    ['Hitam', '#191C1D', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
+                    ['Merah', '#DC2626', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
+                    ['Navy', '#1E3A8A', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
+                    ['Kuning Mustard', '#FBBF24', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
+                ],
+                'hoodie-jumper' => [['Charcoal', '#374151', ['S', 'M', 'L', 'XL', 'XXL'], 'HJ']],
+                'mug-keramik' => [['Putih', '#FFFFFF', ['One Size'], 'MK']],
+                'tote-bag-canvas' => [['Natural', '#D6C7A5', ['One Size'], 'TB']],
+                'tumbler-vacuum' => [['Stainless', '#C8CDD3', ['One Size'], 'TV']],
+                'casing-armor' => [['Hitam', '#191C1D', ['One Size'], 'CA']],
+            ];
 
-                foreach ($colors as [$colorName, $colorHex]) {
-                    foreach ($sizes as $size) {
-                        ProductVariant::updateOrCreate(
-                            [
-                                'product_id' => $product->id,
-                                'color_name' => $colorName,
-                                'size' => $size,
-                            ],
-                            [
-                                'color_hex' => $colorHex,
-                                'sku' => "RM-{$colorName}-{$size}",
-                                'stock' => 150,
-                                'additional_price' => ($size === 'XXL') ? 5000 : 0,
-                            ]
-                        );
-                    }
+            foreach ($variantSets[$data['slug']] ?? [] as [$colorName, $colorHex, $sizes, $prefix]) {
+                foreach ($sizes as $size) {
+                    ProductVariant::updateOrCreate(
+                        ['product_id' => $product->id, 'color_name' => $colorName, 'size' => $size],
+                        [
+                            'color_hex' => $colorHex,
+                            'sku' => "{$prefix}-{$colorName}-{$size}",
+                            'stock' => 150,
+                            'additional_price' => ($size === 'XXL') ? 5000 : 0,
+                        ]
+                    );
                 }
             }
         }
@@ -292,7 +291,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Kreasi Spesial Kaos RedMango',
             ],
             [
-                'preview_image_url' => 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600&auto=format&fit=crop&q=80',
+                'preview_image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/mockups/5531e304-3ee4-4079-9532-1182c0a80d0d.jpg',
                 'custom_text' => 'KREASI SPESIAL',
                 'text_color' => '#F26B45',
                 'side' => 'depan',
@@ -346,7 +345,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 59000,
                 'quantity' => 1,
                 'subtotal' => 59000,
-                'image_url' => 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=300&auto=format&fit=crop&q=80',
+                'image_url' => 'https://ciptaloka-preview.s3.amazonaws.com/product/items/ngzd6w65d6n3xYzZvm9.jpg',
             ]
         );
 

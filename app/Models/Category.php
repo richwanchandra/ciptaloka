@@ -10,11 +10,14 @@ class Category extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['image_base64'];
+
     protected $fillable = [
         'name',
         'slug',
         'subtitle',
         'image_url',
+        'image_base64',
         'sort_order',
         'is_active',
     ];
@@ -27,6 +30,11 @@ class Category extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function getImageSrcAttribute(): ?string
+    {
+        return $this->image_base64 ?: $this->image_url;
     }
 
     public function scopeActive($query)

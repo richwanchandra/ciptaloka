@@ -5,11 +5,12 @@
     'btnText' => 'Bayar Rp55.000',
     'btnHref' => '#',
     'btnType' => 'button',
+    'btnHrefDynamic' => '',
     'showDiscount' => true,
 ])
 
 <!-- Sticky Bottom Checkout Action Dock (Figma 102:249) -->
-<aside class="sticky bottom-0 z-40 bg-white/95 backdrop-blur-md px-4 py-3 shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100 w-full">
+<aside class="fixed inset-x-0 bottom-0 left-1/2 z-[80] w-full max-w-[420px] -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100 md:sticky md:inset-auto md:left-auto md:w-full md:max-w-none md:translate-x-0 md:z-40">
     <div class="flex items-center justify-between gap-3">
         <!-- Left Price Summary Deck -->
         <div class="flex flex-col">
@@ -32,8 +33,9 @@
         </div>
 
         <!-- Right Action CTA Button (Dedicated 52px Touch Height) -->
-        @if($btnHref !== '#' && $btnHref !== '')
-            <a href="{{ $btnHref }}" 
+        @if(($btnHref !== '#' && $btnHref !== '') || $btnHrefDynamic)
+            <a href="{{ $btnHref !== '#' ? $btnHref : '#' }}"
+               @if($btnHrefDynamic) :href="{{ $btnHrefDynamic }}" @endif
                class="h-[52px] px-6 bg-[#f26b45] hover:bg-[#e0552f] active:bg-[#c94520] text-white font-bold text-base rounded-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
                 <span>{{ $btnText }}</span>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

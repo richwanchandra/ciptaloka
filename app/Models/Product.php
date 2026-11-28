@@ -11,6 +11,8 @@ class Product extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['image_base64'];
+
     protected $fillable = [
         'category_id',
         'name',
@@ -21,6 +23,7 @@ class Product extends Model
         'rating',
         'reviews_count',
         'image_url',
+        'image_base64',
         'print_technique',
         'material',
         'etd_days',
@@ -56,6 +59,11 @@ class Product extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function getImageSrcAttribute(): ?string
+    {
+        return $this->image_base64 ?: $this->image_url;
     }
 
     public function getFormattedPriceAttribute(): string

@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('product_id')->nullable()->constrained('products')->nullOnDelete();
             $table->string('title')->default('Kreasi Spesial Kaos RedMango');
             $table->string('preview_image_url')->nullable();
-            $table->string('custom_text')->nullable()->default('KREASI SPESIAL');
+            $table->string('custom_text')->nullable();
             $table->string('text_color')->default('#F26B45');
             $table->string('side')->default('depan'); // 'depan' | 'belakang'
             $table->integer('rotation')->default(0);

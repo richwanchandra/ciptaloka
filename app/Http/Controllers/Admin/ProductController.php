@@ -68,6 +68,10 @@ class ProductController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
+        if (array_key_exists('image_url', $data) && $data['image_url'] !== $product->image_url) {
+            $data['image_base64'] = null;
+        }
+
         $product->update($data);
 
         ActivityLog::log('updated', 'Product', $product->id, $old, $data);

@@ -25,8 +25,9 @@ Route::get('/katalog', [ProductController::class, 'index'])->name('catalog');
 Route::get('/produk/{slug?}', [ProductController::class, 'show'])->name('products.show');
 
 // 02 • Personalisasi & Studio Desain
-Route::get('/studio/{product?}', [StudioController::class, 'index'])->name('studio');
 Route::get('/studio/pratinjau/simpan', [StudioController::class, 'preview'])->name('studio.preview');
+Route::post('/studio/simpan', [StudioController::class, 'save'])->name('studio.save');
+Route::get('/studio/{product?}', [StudioController::class, 'index'])->name('studio');
 
 // 03 • Keranjang & Checkout Flow
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');

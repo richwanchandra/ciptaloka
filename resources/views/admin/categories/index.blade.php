@@ -32,8 +32,8 @@
             <tr x-data="{ confirm: false }">
                 <td class="px-5 py-3">
                     <div class="flex items-center gap-3">
-                        @if($cat->image_url)
-                            <img src="{{ $cat->image_url }}" class="w-9 h-9 rounded-lg object-cover">
+                        @if($cat->image_src)
+                            <img src="{{ $cat->image_src }}" class="w-9 h-9 rounded-lg object-cover">
                         @else
                             <div class="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center text-lg">📦</div>
                         @endif

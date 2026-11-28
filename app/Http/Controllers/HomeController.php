@@ -18,7 +18,7 @@ class HomeController extends Controller
             $categories = $dbCategories->map(fn ($cat) => [
                 'name' => $cat->name,
                 'sub' => $cat->subtitle,
-                'image' => $cat->image_url,
+                'image' => $cat->image_src,
                 'slug' => $cat->slug,
             ])->toArray();
         } else {
@@ -40,7 +40,7 @@ class HomeController extends Controller
                 'price' => $item->formatted_price,
                 'rating' => (string) $item->rating,
                 'reviews' => $item->reviews_count >= 1000 ? round($item->reviews_count / 1000, 1) . 'k' : (string) $item->reviews_count,
-                'image' => $item->image_url,
+                'image' => $item->image_src,
                 'slug' => $item->slug,
             ])->toArray();
         } else {

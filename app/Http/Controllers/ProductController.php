@@ -13,7 +13,13 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $selectedCategory = $request->query('category', 'semua');
+        $category = $request->query('category', 'semua');
+        $selectedCategory = match ($category) {
+            'kaos-jaket' => 'kaos',
+            'mug-botol' => 'mug',
+            'home-decor' => 'decor',
+            default => $category,
+        };
         $search = $request->query('q', '');
 
         $dbProducts = Product::active()->with('category')->get();
@@ -36,7 +42,7 @@ class ProductController extends Controller
                     'min_order' => $item->min_order . ' pcs',
                     'rating' => (string) $item->rating,
                     'slug' => $item->slug,
-                    'image' => $item->image_url,
+                    'image' => $item->image_src,
                 ];
             })->toArray();
         } else {
@@ -61,50 +67,47 @@ class ProductController extends Controller
      */
     public function show($slug = 'kaos-redmango')
     {
-        $dbProduct = Product::where('slug', $slug)->with('variants')->first();
+        $dbProduct = Product::where('slug', $slug)->with(['variants', 'category'])->first();
+        abort_unless($dbProduct, 404);
 
-        if ($dbProduct) {
-            $product = [
-                'name' => $dbProduct->name,
-                'sub' => 'Unisex • ' . $dbProduct->material,
-                'price' => $dbProduct->formatted_price,
-                'raw_price' => $dbProduct->base_price,
-                'rating' => (string) $dbProduct->rating,
-                'reviews_count' => $dbProduct->reviews_count,
-                'description' => $dbProduct->description,
-                'colors' => $this->colorPalette(),
-                'sizes' => ['S', 'M', 'L', 'XL', '2XL', '3XL'],
-                'specs' => [
-                    [
-                        'title' => $dbProduct->material,
-                        'desc' => 'Serat kapas alami 100%, gramasi pas tidak menerawang, sejuk saat dipakai harian di iklim tropis.',
-                    ],
-                    [
-                        'title' => 'Jahitan Rantai Standar Ekspor',
-                        'desc' => 'Double stitching di bagian rib leher, pundak rantai kuat, dan presisi hem bawah anti melar.',
-                    ],
-                    [
-                        'title' => 'Tanpa Minimal Order',
-                        'desc' => 'Cocok untuk kreasi satuan, kado unik, maupun pesanan seragam komunitas skala ribuan.',
-                    ],
-                ],
-            ];
-        } else {
-            $product = [
-                'name' => 'Kaos O-Neck RedMango Premium',
-                'sub' => 'Unisex • Cotton Combed 24s Reaktif',
-                'price' => 'Rp59.000',
-                'raw_price' => 59000,
-                'rating' => '4.9',
-                'reviews_count' => 1248,
-                'description' => 'Satu kaos, cerita versimu. Tambahkan gambar atau tulisan melalui Online Editor secara instan tanpa minimum order.',
-                'colors' => $this->colorPalette(),
-                'sizes' => ['S', 'M', 'L', 'XL', '2XL'],
-                'specs' => [],
-            ];
-        }
+        $product = [
+            'slug' => $dbProduct->slug,
+            'name' => $dbProduct->name,
+            'category_name' => $dbProduct->category?->name ?? 'Produk Ciptaloka',
+            'material' => $dbProduct->material,
+            'print_technique' => $dbProduct->print_technique,
+            'sub' => 'Unisex • ' . $dbProduct->material,
+            'price' => $dbProduct->formatted_price,
+            'raw_price' => $dbProduct->base_price,
+            'rating' => (string) $dbProduct->rating,
+            'reviews_count' => $dbProduct->reviews_count,
+            'description' => $dbProduct->description,
+            'colors' => $this->colorPalette($dbProduct),
+            'preview_type' => $this->previewType($slug),
+            'sizes' => in_array($slug, ['kaos-redmango', 'hoodie-jumper'], true)
+                ? ['S', 'M', 'L', 'XL', 'XXL']
+                : [],
+            'specs' => [
+                ['title' => $dbProduct->material, 'desc' => $dbProduct->description],
+                ['title' => 'Teknik Cetak', 'desc' => $dbProduct->print_technique],
+                ['title' => $dbProduct->print_area_spec, 'desc' => 'Desain dicetak aman sesuai area produksi untuk '.$dbProduct->name.'.'],
+            ],
+        ];
 
         return view('pages.product-detail', compact('product'));
+    }
+
+    private function previewType(string $slug): string
+    {
+        return match ($slug) {
+            'mug-keramik' => 'mug',
+            'tote-bag-canvas' => 'tote',
+            'hoodie-jumper' => 'hoodie',
+            'casing-armor' => 'phone-case',
+            'tumbler-vacuum' => 'tumbler',
+            'kaos-redmango' => 'shirt',
+            default => 'shirt',
+        };
     }
 
     /**
@@ -112,14 +115,37 @@ class ProductController extends Controller
      * Isi nilai 'image' bila foto mockup per-warna sudah tersedia (hasil generate),
      * maka gambar akan otomatis dipakai menggantikan SVG warna dinamis.
      */
-    private function colorPalette(): array
+    private function colorPalette(?Product $product = null): array
     {
-        return [
-            ['name' => 'Putih',          'hex' => '#ffffff', 'image' => null],
-            ['name' => 'Hitam',          'hex' => '#191c1d', 'image' => null],
-            ['name' => 'Merah',          'hex' => '#dc2626', 'image' => null],
-            ['name' => 'Navy',           'hex' => '#0e2b4f', 'image' => null],
-            ['name' => 'Kuning Mustard', 'hex' => '#fbbf24', 'image' => null],
-        ];
+        $colors = $product?->variants
+            ->unique('color_name')
+            ->map(fn ($variant) => [
+                'name' => $variant->color_name,
+                'hex' => $variant->color_hex,
+                'image' => null,
+            ])
+            ->values()
+            ->all() ?? [];
+
+        if ($colors !== []) {
+            return $colors;
+        }
+
+        $fallback = match ($product?->slug) {
+            'mug-keramik' => [['name' => 'Putih', 'hex' => '#FFFFFF', 'image' => null]],
+            'tote-bag-canvas' => [['name' => 'Natural', 'hex' => '#D6C7A5', 'image' => null]],
+            'hoodie-jumper' => [['name' => 'Charcoal', 'hex' => '#374151', 'image' => null]],
+            'tumbler-vacuum' => [['name' => 'Stainless', 'hex' => '#C8CDD3', 'image' => null]],
+            'casing-armor' => [['name' => 'Hitam', 'hex' => '#191C1D', 'image' => null]],
+            default => [
+                ['name' => 'Putih', 'hex' => '#FFFFFF', 'image' => null],
+                ['name' => 'Hitam', 'hex' => '#191C1D', 'image' => null],
+                ['name' => 'Merah', 'hex' => '#DC2626', 'image' => null],
+                ['name' => 'Navy', 'hex' => '#1E3A8A', 'image' => null],
+                ['name' => 'Kuning Mustard', 'hex' => '#FBBF24', 'image' => null],
+            ],
+        };
+
+        return $fallback;
     }
 }

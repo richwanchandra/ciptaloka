@@ -48,6 +48,10 @@ class CategoryController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
+        if (array_key_exists('image_url', $data) && $data['image_url'] !== $category->image_url) {
+            $data['image_base64'] = null;
+        }
+
         $category->update($data);
         ActivityLog::log('updated', 'Category', $category->id, $old, $data);
 

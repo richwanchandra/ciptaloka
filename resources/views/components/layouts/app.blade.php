@@ -19,6 +19,14 @@
 
         [x-cloak] { display: none !important; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        @if(request()->routeIs('studio', 'studio.preview'))
+            @media (min-width: 1024px) {
+                header[data-studio-layout],
+                main[data-studio-layout] {
+                    max-width: min(1200px, calc(100vw - 3rem)) !important;
+                }
+            }
+        @endif
     </style>
 
     <!-- Tailwind CSS Standalone CDN Engine -->
@@ -93,6 +101,7 @@
         
         <!-- Desktop Header Bar with Viewport Mode Switcher & All Screens Drawer -->
         <header class="w-full mb-3 px-4 hidden lg:flex items-center justify-between text-xs text-slate-300 transition-all duration-300"
+                @if(request()->routeIs('studio', 'studio.preview')) data-studio-layout @endif
                 :class="viewportMode === 'mobile' ? 'max-w-[420px]' : (viewportMode === 'tablet' ? 'max-w-[768px]' : 'max-w-5xl')">
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#f26b45] text-white font-bold text-[10px]">C</span>
@@ -144,6 +153,7 @@
 
         <!-- Main Responsive Canvas Shell -->
         <main class="w-full bg-[#f8f9fa] min-h-screen lg:min-h-[844px] lg:max-h-[920px] lg:rounded-[36px] shadow-2xl relative flex flex-col overflow-hidden lg:border-[8px] lg:border-slate-800 transition-all duration-300 ease-in-out"
+              @if(request()->routeIs('studio', 'studio.preview')) data-studio-layout @endif
               :class="{
                   'max-w-[420px]': viewportMode === 'mobile',
                   'max-w-[768px]': viewportMode === 'tablet',

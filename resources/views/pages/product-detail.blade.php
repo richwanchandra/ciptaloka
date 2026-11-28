@@ -3,45 +3,48 @@
     <!-- Top Navigation Bar -->
     <x-navbar variant="subpage" title="Detail Produk" :backUrl="route('catalog')" />
 
-    <div class="px-4 py-3 flex-1 pb-28 md:pb-8"
+    <div class="px-4 py-3 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-8"
          x-data="{
-             selectedColor: 'Putih',
+             selectedColor: {{ Js::from($product['colors'][0]['name'] ?? 'Putih') }},
              selectedSize: 'L',
              selectedSide: 'depan',
              qty: 1,
              showSizeChartModal: false,
              colors: {{ Js::from($product['colors']) }},
+             previewType: {{ Js::from($product['preview_type']) }},
              get activeSwatch() { return this.colors.find(c => c.name === this.selectedColor) || this.colors[0] || {}; },
+             get studioUrl() { return `{{ route('studio', ['product' => $product['slug']]) }}?color=${encodeURIComponent(this.selectedColor)}&size=${encodeURIComponent(this.selectedSize)}`; },
              get colorHex() { return this.activeSwatch.hex || '#ffffff'; },
              get colorImage() { return this.activeSwatch.image || null; },
              get isLight() { const h = this.colorHex.replace('#',''); const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16); return (r*0.299+g*0.587+b*0.114) > 186; },
-         }">
+         }"
+         x-init="window.productStudioUrl = () => $data.studioUrl">
 
         <!-- Breadcrumb Navigation (Figma 102:2055) -->
         <div class="flex items-center gap-1.5 text-xs text-[#58413b] mb-3">
             <a href="{{ route('home') }}" class="hover:underline">Beranda</a>
             <span>/</span>
-            <a href="{{ route('catalog') }}" class="hover:underline">Kaos & Jaket</a>
+            <a href="{{ route('catalog') }}" class="hover:underline">{{ $product['category_name'] }}</a>
             <span>/</span>
-            <span class="text-[#191c1d] font-bold truncate">Kaos RedMango</span>
+            <span class="text-[#191c1d] font-bold truncate">{{ $product['name'] }}</span>
         </div>
 
         <!-- Responsive Split Grid: Mobile 1 Col, Tablet 2 Cols (6/6 split) -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
-            
+
             <!-- LEFT COLUMN (Mobile Full / Tablet 6 cols): Interactive Mockup Canvas -->
             <div class="md:col-span-6 flex flex-col gap-3">
-                
+
                 <!-- Section - Interactive Mockup Canvas Container (Figma 102:2118) -->
                 <div class="aspect-square bg-white rounded-2xl p-4 shadow-sm border border-slate-100 relative flex items-center justify-center overflow-hidden">
                     <!-- Mockup T-Shirt Realistic Graphic -->
-                    <div class="w-full h-full relative flex items-center justify-center">
-                        <!-- T-shirt Background Illustration (recolor mengikuti base color) -->
-                        <template x-if="colorImage">
+                    <div class="w-full h-full relative flex items-center justify-center" data-preview-type="{{ $product['preview_type'] }}">
+                        <!-- Existing shirt preview and fallback -->
+                        <template x-if="previewType === 'shirt' && colorImage">
                             <img :src="colorImage" :alt="'Kaos ' + selectedColor"
                                  class="w-full h-full object-contain rounded-xl">
                         </template>
-                        <svg x-show="!colorImage" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                        <svg x-show="previewType === 'shirt' && !colorImage" data-preview="shirt" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="teeShade" x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%" stop-color="#000" stop-opacity="0.07"/>
@@ -59,30 +62,166 @@
                             <path fill="none" :stroke="isLight ? '#cbd5e1' : '#ffffff33'" stroke-width="2"
                                   d="M112 300 L288 300"/>
                         </svg>
-                        
+
+                        <!-- Ceramic mug -->
+                        <svg x-show="previewType === 'mug'" data-preview="mug" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="mugShade" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#000" stop-opacity="0.14"/>
+                                    <stop offset="18%" stop-color="#fff" stop-opacity="0.18"/>
+                                    <stop offset="72%" stop-color="#fff" stop-opacity="0"/>
+                                    <stop offset="100%" stop-color="#000" stop-opacity="0.16"/>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="200" cy="96" rx="112" ry="28" fill="#d9dde2" stroke="#1f2937" stroke-opacity=".35" stroke-width="3"/>
+                            <ellipse cx="200" cy="94" rx="92" ry="18" :fill="colorHex" stroke="#1f2937" stroke-opacity=".22" stroke-width="3"/>
+                            <ellipse cx="200" cy="94" rx="78" ry="11" fill="#4b5563" fill-opacity=".42"/>
+                            <path :fill="colorHex" stroke="#00000033" stroke-width="3" d="M88 112 C88 100 96 96 112 96 L288 96 C304 96 312 100 312 112 L300 304 C298 332 278 344 200 344 C122 344 102 332 100 304 Z"/>
+                            <path fill="url(#mugShade)" d="M88 112 C88 100 96 96 112 96 L288 96 C304 96 312 100 312 112 L300 304 C298 332 278 344 200 344 C122 344 102 332 100 304 Z"/>
+                            <path fill="none" stroke="#00000055" stroke-width="18" d="M308 144 C388 144 388 282 308 282"/>
+                            <path fill="none" :stroke="isLight ? '#94a3b8' : '#ffffff55'" stroke-width="8" d="M308 154 C364 154 364 272 308 272"/>
+                            <ellipse cx="200" cy="322" rx="96" ry="16" fill="#000" fill-opacity=".08"/>
+                        </svg>
+
+                        <!-- Canvas tote bag -->
+                        <svg x-show="previewType === 'tote'" data-preview="tote" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="toteShade" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fff" stop-opacity=".22"/>
+                                    <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+                                    <stop offset="100%" stop-color="#000" stop-opacity=".16"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="none" :stroke="isLight ? '#64748b' : '#d1d5db'" stroke-width="14" d="M145 156 C145 72 255 72 255 156"/>
+                            <path :fill="colorHex" stroke="#00000033" stroke-width="3" d="M82 142 Q200 126 318 142 L300 344 Q200 358 100 344 Z"/>
+                            <path fill="url(#toteShade)" d="M82 142 Q200 126 318 142 L300 344 Q200 358 100 344 Z"/>
+                            <path fill="none" :stroke="isLight ? '#94a3b8' : '#ffffff55'" stroke-width="3" d="M100 344 Q200 358 300 344"/>
+                            <path fill="none" :stroke="isLight ? '#94a3b8' : '#ffffff33'" stroke-width="2" d="M112 162 L126 330 M288 162 L274 330"/>
+                        </svg>
+
+                        <!-- Hooded sweatshirt -->
+                        <svg x-show="previewType === 'hoodie'" data-preview="hoodie" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="hoodieShade" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fff" stop-opacity=".12"/>
+                                    <stop offset="72%" stop-color="#000" stop-opacity="0"/>
+                                    <stop offset="100%" stop-color="#000" stop-opacity=".14"/>
+                                </linearGradient>
+                            </defs>
+                            <path :fill="colorHex" stroke="#00000033" stroke-width="3" d="M142 92 C154 54 246 54 258 92 L282 112 L338 154 L306 214 L278 198 L286 342 Q200 358 114 342 L122 198 L94 214 L62 154 L118 112 Z"/>
+                            <path fill="url(#hoodieShade)" d="M142 92 C154 54 246 54 258 92 L282 112 L338 154 L306 214 L278 198 L286 342 Q200 358 114 342 L122 198 L94 214 L62 154 L118 112 Z"/>
+                            <path fill="none" :stroke="isLight ? '#94a3b8' : '#ffffff55'" stroke-width="3" d="M142 92 C154 54 246 54 258 92 L232 132 Q200 148 168 132 Z"/>
+                            <path :fill="colorHex" stroke="#00000033" stroke-width="2" d="M138 284 Q200 270 262 284 L250 334 Q200 344 150 334 Z"/>
+                            <path fill="none" :stroke="isLight ? '#94a3b8' : '#ffffff55'" stroke-width="3" d="M200 132 L200 274"/>
+                            <circle cx="200" cy="144" r="4" :fill="isLight ? '#64748b' : '#e5e7eb'"/>
+                            <circle cx="200" cy="168" r="4" :fill="isLight ? '#64748b' : '#e5e7eb'"/>
+                        </svg>
+
+                        <!-- Rounded phone case -->
+                        <svg x-show="previewType === 'phone-case'" data-preview="phone-case" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="caseShade" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fff" stop-opacity=".20"/>
+                                    <stop offset="70%" stop-color="#000" stop-opacity="0"/>
+                                    <stop offset="100%" stop-color="#000" stop-opacity=".16"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="118" y="42" width="164" height="316" rx="36" :fill="colorHex" stroke="#00000055" stroke-width="5"/>
+                            <rect x="128" y="52" width="144" height="296" rx="29" fill="url(#caseShade)" stroke="white" stroke-opacity=".32" stroke-width="2"/>
+                            <rect x="136" y="62" width="72" height="82" rx="20" fill="#111827" fill-opacity=".78"/>
+                            <circle cx="158" cy="84" r="12" fill="#4b5563" stroke="#d1d5db" stroke-width="3"/>
+                            <circle cx="188" cy="118" r="12" fill="#4b5563" stroke="#d1d5db" stroke-width="3"/>
+                            <circle cx="160" cy="116" r="5" fill="#111827"/>
+                            <rect x="282" y="118" width="7" height="56" rx="3" fill="#111827" fill-opacity=".62"/>
+                        </svg>
+
+                        <!-- Vacuum tumbler -->
+                        <svg x-show="previewType === 'tumbler'" data-preview="tumbler" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <linearGradient id="tumblerShade" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#000" stop-opacity=".18"/>
+                                    <stop offset="22%" stop-color="#fff" stop-opacity=".14"/>
+                                    <stop offset="65%" stop-color="#fff" stop-opacity="0"/>
+                                    <stop offset="100%" stop-color="#000" stop-opacity=".18"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="145" y="48" width="110" height="38" rx="12" fill="#374151"/>
+                            <rect x="155" y="36" width="90" height="28" rx="8" fill="#1f2937"/>
+                            <path :fill="colorHex" stroke="#00000033" stroke-width="3" d="M130 82 Q200 68 270 82 L258 318 Q252 352 200 354 Q148 352 142 318 Z"/>
+                            <path fill="url(#tumblerShade)" d="M130 82 Q200 68 270 82 L258 318 Q252 352 200 354 Q148 352 142 318 Z"/>
+                            <ellipse cx="200" cy="82" rx="70" ry="16" :fill="colorHex" stroke="#00000055" stroke-width="3"/>
+                            <ellipse cx="200" cy="82" rx="56" ry="9" fill="#111827" fill-opacity=".30"/>
+                            <path fill="none" :stroke="isLight ? '#94a3b8' : '#ffffff55'" stroke-width="3" d="M142 318 Q200 336 258 318"/>
+                        </svg>
+
                         <!-- Bounding Box Indicator for Custom Print Area (Figma 102:2122) -->
-                        <div class="absolute inset-[20%_25%_18%_25%] border-2 border-dashed border-[#f26b45]/70 rounded-xl bg-orange-500/5 flex flex-col items-center justify-center p-2 text-center pointer-events-none">
-                            <span class="w-8 h-8 rounded-full bg-[#f26b45]/20 text-[#f26b45] flex items-center justify-center mb-1">
+                        <div
+                            x-bind:class="previewType === 'shirt'
+                                ? 'absolute inset-[20%_25%_18%_25%] rounded-xl border-2 border-dashed border-[#f26b45]/70 bg-orange-500/5'
+                                : previewType === 'mug'
+                                    ? 'absolute left-[25%] right-[25%] top-[34%] bottom-[20%] rounded-lg ' + (isLight ? 'border-[3px] border-dashed border-slate-900/85 bg-white/20 shadow-[0_0_0_1px_rgba(255,255,255,.85)]' : 'border-[3px] border-dashed border-white/95 bg-slate-950/10 shadow-[0_0_0_1px_rgba(15,23,42,.75)]')
+                                    : previewType === 'tote'
+                                        ? 'absolute left-[25%] right-[25%] top-[42%] bottom-[16%] rounded-lg ' + (isLight ? 'border-[3px] border-dashed border-slate-900/85 bg-white/20 shadow-[0_0_0_1px_rgba(255,255,255,.85)]' : 'border-[3px] border-dashed border-white/95 bg-slate-950/10 shadow-[0_0_0_1px_rgba(15,23,42,.75)]')
+                                        : previewType === 'hoodie'
+                                            ? 'absolute left-[31%] right-[31%] top-[38%] bottom-[35%] rounded-lg ' + (isLight ? 'border-[3px] border-dashed border-slate-900/85 bg-white/20 shadow-[0_0_0_1px_rgba(255,255,255,.85)]' : 'border-[3px] border-dashed border-white/95 bg-slate-950/10 shadow-[0_0_0_1px_rgba(15,23,42,.75)]')
+                                            : previewType === 'phone-case'
+                                                ? 'absolute left-[34%] right-[34%] top-[38%] bottom-[32%] rounded-lg ' + (isLight ? 'border-[3px] border-dashed border-slate-900/85 bg-white/20 shadow-[0_0_0_1px_rgba(255,255,255,.85)]' : 'border-[3px] border-dashed border-white/95 bg-slate-950/10 shadow-[0_0_0_1px_rgba(15,23,42,.75)]')
+                                                : 'absolute left-[36%] right-[36%] top-[27%] bottom-[24%] rounded-lg ' + (isLight ? 'border-[3px] border-dashed border-slate-900/85 bg-white/20 shadow-[0_0_0_1px_rgba(255,255,255,.85)]' : 'border-[3px] border-dashed border-white/95 bg-slate-950/10 shadow-[0_0_0_1px_rgba(15,23,42,.75)]')"
+                            class="flex flex-col items-center justify-center p-1.5 text-center pointer-events-none">
+                            <span x-bind:class="previewType === 'shirt'
+                                ? 'w-8 h-8 rounded-full bg-[#f26b45]/20 text-[#f26b45]'
+                                : 'w-6 h-6 rounded-md bg-white/95 text-slate-900 shadow-sm ring-1 ring-slate-900/20'"
+                                  class="flex items-center justify-center mb-1">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                                 </svg>
                             </span>
-                            <span class="text-[10px] font-extrabold text-[#a93715] tracking-wide uppercase">Area Cetak A3</span>
-                            <span class="text-[9px] text-slate-500">Maksimal 32 x 48 cm</span>
+                            <span
+                                x-text="previewType === 'shirt'
+                                    ? 'Area Cetak A3'
+                                    : previewType === 'mug'
+                                        ? 'Area Cetak Muka'
+                                        : previewType === 'tote'
+                                            ? 'Area Cetak Bagian Depan'
+                                            : previewType === 'hoodie'
+                                                ? 'Area Cetak Torso'
+                                                : previewType === 'phone-case'
+                                                    ? 'Area Cetak Tengah'
+                                                    : 'Area Cetak Badan'"
+                                x-bind:class="previewType === 'shirt'
+                                    ? 'text-[10px] text-[#a93715]'
+                                    : 'text-[10px] text-slate-950 bg-white/95 px-1.5 py-0.5 rounded shadow-sm ring-1 ring-slate-900/10'"
+                                class="font-extrabold tracking-wide uppercase"></span>
+                            <span
+                                x-text="previewType === 'shirt'
+                                    ? 'Maksimal 32 x 48 cm'
+                                    : previewType === 'mug'
+                                        ? 'Pada muka mug'
+                                        : previewType === 'tote'
+                                            ? 'Pada depan tas'
+                                            : previewType === 'hoodie'
+                                                ? 'Di atas saku kanguru'
+                                                : previewType === 'phone-case'
+                                                    ? 'Jauh dari modul kamera'
+                                                    : 'Di badan, jauh dari tutup dan alas'"
+                                x-bind:class="previewType === 'shirt'
+                                    ? 'text-[9px] text-slate-500'
+                                    : 'text-[9px] text-slate-950 bg-white/90 px-1.5 rounded mt-0.5 shadow-sm'"
+                                class="leading-tight"></span>
                         </div>
                     </div>
 
                     <!-- Side Toggle Button (Depan / Belakang) -->
-                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md rounded-full p-1 shadow-md border border-slate-200 flex items-center gap-1 text-[11px] font-bold">
-                        <button type="button" 
-                                @click="selectedSide = 'depan'" 
-                                :class="selectedSide === 'depan' ? 'bg-[#f26b45] text-white shadow-xs' : 'text-slate-600'" 
+                    <div x-show="previewType === 'shirt'" class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md rounded-full p-1 shadow-md border border-slate-200 flex items-center gap-1 text-[11px] font-bold">
+                        <button type="button"
+                                @click="selectedSide = 'depan'"
+                                :class="selectedSide === 'depan' ? 'bg-[#f26b45] text-white shadow-xs' : 'text-slate-600'"
                                 class="px-3 py-1 rounded-full transition-all">
                             Depan
                         </button>
-                        <button type="button" 
-                                @click="selectedSide = 'belakang'" 
-                                :class="selectedSide === 'belakang' ? 'bg-[#f26b45] text-white shadow-xs' : 'text-slate-600'" 
+                        <button type="button"
+                                @click="selectedSide = 'belakang'"
+                                :class="selectedSide === 'belakang' ? 'bg-[#f26b45] text-white shadow-xs' : 'text-slate-600'"
                                 class="px-3 py-1 rounded-full transition-all">
                             Belakang
                         </button>
@@ -93,11 +232,11 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="bg-white rounded-xl p-2 border border-slate-100 shadow-2xs">
                         <span class="block text-[10px] text-slate-400 uppercase font-bold">Bahan</span>
-                        <span class="text-xs font-bold text-slate-800">Combed 30s</span>
+                        <span class="text-xs font-bold text-slate-800">{{ $product['material'] }}</span>
                     </div>
                     <div class="bg-white rounded-xl p-2 border border-slate-100 shadow-2xs">
                         <span class="block text-[10px] text-slate-400 uppercase font-bold">Teknik</span>
-                        <span class="text-xs font-bold text-slate-800">DTF / Polyflex</span>
+                        <span class="text-xs font-bold text-slate-800">{{ $product['print_technique'] }}</span>
                     </div>
                     <div class="bg-white rounded-xl p-2 border border-slate-100 shadow-2xs">
                         <span class="block text-[10px] text-slate-400 uppercase font-bold">Garansi</span>
@@ -109,7 +248,7 @@
 
             <!-- RIGHT COLUMN (Mobile Full / Tablet 6 cols): Specs, Variants & CTAs -->
             <div class="md:col-span-6 flex flex-col gap-3.5">
-                
+
                 <!-- Section - Product Core Specs (Figma 102:2066) -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2">
                     <h1 class="text-lg font-black text-[#191c1d] leading-snug">
@@ -143,7 +282,7 @@
                 <!-- Section - Color Selector (Figma 102:2088) -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-[#191c1d]">Pilih Warna Kaos:</span>
+                        <span class="text-xs font-bold text-[#191c1d]">Pilih Warna Produk:</span>
                         <span class="text-xs font-extrabold text-[#f26b45]" x-text="selectedColor">Putih</span>
                     </div>
 
@@ -161,11 +300,12 @@
                 </div>
 
                 <!-- Section - Size Selector (Figma 102:2104) -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2.5">
+                <div x-show="previewType === 'shirt' || previewType === 'hoodie'"
+                     class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-[#191c1d]">Pilih Ukuran:</span>
-                        <button type="button" 
-                                @click="showSizeChartModal = true" 
+                        <button type="button"
+                                @click="showSizeChartModal = true"
                                 class="text-xs text-blue-600 hover:underline flex items-center gap-1 font-semibold">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -176,7 +316,7 @@
 
                     <div class="grid grid-cols-5 gap-2">
                         @foreach (['S', 'M', 'L', 'XL', 'XXL'] as $size)
-                            <button type="button" 
+                            <button type="button"
                                     @click="selectedSize = '{{ $size }}'"
                                     :class="selectedSize === '{{ $size }}' ? 'border-[#f26b45] bg-[#fff6f3] text-[#f26b45] font-black' : 'border-slate-200 text-slate-700 bg-white'"
                                     class="py-2 text-center rounded-xl border text-xs font-bold transition-all shadow-2xs">
@@ -188,7 +328,7 @@
 
                 <!-- Tablet Inline Action Box -->
                 <div class="hidden md:flex flex-col gap-2 mt-1">
-                    <a href="{{ route('studio') }}" 
+                    <a :href="`{{ route('studio', ['product' => $product['slug']]) }}?color=${encodeURIComponent(selectedColor)}&size=${encodeURIComponent(selectedSize)}`"
                        class="h-12 bg-[#f26b45] hover:bg-[#e0552f] active:bg-[#c94520] text-white font-bold text-sm rounded-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition-all">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -202,7 +342,7 @@
         </div>
 
         <!-- Size Chart Modal -->
-        <x-modal name="showSizeChartModal" title="Panduan Ukuran Kaos RedMango">
+        <x-modal name="showSizeChartModal" title="Panduan Ukuran Apparel">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
                     <thead class="bg-slate-100 text-slate-700 font-bold">
@@ -229,11 +369,12 @@
     <!-- Mobile Sticky Bottom CTA Bar (Hidden on Tablet) -->
     @section('bottom-bar')
         <div class="block md:hidden">
-            <x-sticky-dock total="Rp59.000" 
-                           originalTotal="" 
-                           discountBadge="Garansi 100% Retur" 
-                           btnText="Mulai Desain" 
-                           :btnHref="route('studio')" />
+            <x-sticky-dock total="{{ $product['price'] }}"
+                           originalTotal=""
+                           discountBadge="Garansi 100% Retur"
+                           btnText="Mulai Desain"
+                           btnHref="{{ route('studio', ['product' => $product['slug']]) }}"
+                           btnHrefDynamic="window.productStudioUrl()" />
         </div>
     @endsection
 
