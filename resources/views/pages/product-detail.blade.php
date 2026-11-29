@@ -417,6 +417,284 @@
 
         </div>
 
+        <!-- ══════════════════════════════════════════════════════════
+             SECTION: Ulasan Pembeli (Product Reviews)
+        ══════════════════════════════════════════════════════════ -->
+        <div class="mt-5 flex flex-col gap-4"
+             x-data="{ showReviewForm: false, hoverStar: 0, selectedRating: 0,
+                        setRating(r){ this.selectedRating = r; } }">
+
+            <!-- Header Row -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-black text-[#191c1d]">Ulasan Pembeli</h2>
+                    @if($reviewStats['count'] > 0)
+                        <span class="px-2 py-0.5 rounded-full bg-orange-100 text-[#a93715] text-[10px] font-black">
+                            {{ number_format($reviewStats['avg'], 1) }} ★ · {{ $reviewStats['count'] }} ulasan
+                        </span>
+                    @endif
+                </div>
+                <button type="button" @click="showReviewForm = !showReviewForm"
+                        class="text-xs font-bold text-[#f26b45] hover:underline flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span x-text="showReviewForm ? 'Tutup' : 'Tulis Ulasan'"></span>
+                </button>
+            </div>
+
+            @if(session('review_success'))
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                    {{ session('review_success') }}
+                </div>
+            @endif
+
+            <!-- Rating Summary Bar (shown when reviews exist) -->
+            @if($reviewStats['count'] > 0)
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center gap-4">
+                <!-- Big average -->
+                <div class="text-center shrink-0">
+                    <div class="text-4xl font-black text-[#f26b45]">{{ number_format($reviewStats['avg'], 1) }}</div>
+                    <div class="flex items-center justify-center gap-0.5 mt-1">
+                        @for ($s = 1; $s <= 5; $s++)
+                            <svg class="w-3.5 h-3.5 {{ $s <= round($reviewStats['avg']) ? 'text-amber-400' : 'text-slate-200' }}" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        @endfor
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">{{ $reviewStats['count'] }} ulasan</div>
+                </div>
+                <!-- Distribution bars -->
+                <div class="flex-1 space-y-1">
+                    @foreach ([5,4,3,2,1] as $star)
+                        @php
+                            $cnt = $reviewStats['dist'][$star] ?? 0;
+                            $pct = $reviewStats['count'] > 0 ? round($cnt / $reviewStats['count'] * 100) : 0;
+                        @endphp
+                        <div class="flex items-center gap-1.5 text-[10px]">
+                            <span class="text-slate-500 w-3 text-right">{{ $star }}</span>
+                            <svg class="w-2.5 h-2.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                            <div class="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                <div class="h-full bg-amber-400 rounded-full" style="width:{{ $pct }}%"></div>
+                            </div>
+                            <span class="text-slate-400 w-5">{{ $cnt }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
+            <!-- Review Form (collapsed by default) -->
+            <div x-show="showReviewForm" x-cloak
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <form method="POST" action="{{ route('products.reviews.store', $product['slug']) }}"
+                      class="space-y-3">
+                    @csrf
+                    <!-- Star picker -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#191c1d] mb-1.5">Rating:</label>
+                        <div class="flex items-center gap-1.5">
+                            @for ($s = 1; $s <= 5; $s++)
+                                <button type="button"
+                                        @click="setRating({{ $s }})"
+                                        @mouseenter="hoverStar = {{ $s }}"
+                                        @mouseleave="hoverStar = 0"
+                                        class="transition-transform hover:scale-110 focus:outline-none">
+                                    <svg class="w-7 h-7 transition-colors"
+                                         :class="(hoverStar || selectedRating) >= {{ $s }} ? 'text-amber-400' : 'text-slate-200'"
+                                         fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                </button>
+                            @endfor
+                            <input type="hidden" name="rating" :value="selectedRating">
+                            <span class="text-xs text-slate-400 ml-1"
+                                  x-text="['','Sangat Buruk','Buruk','Cukup','Bagus','Sangat Bagus'][selectedRating] || 'Pilih bintang'"></span>
+                        </div>
+                    </div>
+                    <!-- Name (guest only) -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#191c1d] mb-1">Nama Anda:</label>
+                        <input type="text" name="guest_name" placeholder="Misal: Budi S."
+                               class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#f26b45]">
+                    </div>
+                    <!-- Comment -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#191c1d] mb-1">Komentar (Opsional):</label>
+                        <textarea name="comment" rows="3"
+                                  placeholder="Bagikan pengalaman Anda menggunakan produk ini..."
+                                  class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#f26b45] resize-none"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" @click="showReviewForm = false"
+                                class="px-4 py-2 border border-slate-200 text-xs font-bold rounded-lg text-slate-600">Batal</button>
+                        <button type="submit" :disabled="selectedRating === 0"
+                                class="px-4 py-2 bg-[#f26b45] text-white text-xs font-bold rounded-lg shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                            Kirim Ulasan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Reviews List -->
+            @forelse($reviews as $review)
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-orange-100 text-[#f26b45] font-black text-xs flex items-center justify-center shrink-0">
+                                {{ mb_strtoupper(mb_substr($review->reviewer_name, 0, 1)) }}
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#191c1d]">{{ $review->reviewer_name }}</div>
+                                <div class="text-[10px] text-slate-400">{{ $review->created_at->diffForHumans() }}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            @for ($s = 1; $s <= 5; $s++)
+                                <svg class="w-3 h-3 {{ $s <= $review->rating ? 'text-amber-400' : 'text-slate-200' }}"
+                                     fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            @endfor
+                            <span class="text-[10px] font-bold text-slate-500 ml-0.5">{{ $review->rating }}/5</span>
+                        </div>
+                    </div>
+                    @if($review->comment)
+                        <p class="text-xs text-[#58413b] leading-relaxed">{{ $review->comment }}</p>
+                    @endif
+                </div>
+            @empty
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center">
+                    <div class="text-2xl mb-2">⭐</div>
+                    <p class="text-xs font-semibold text-slate-500">Belum ada ulasan untuk produk ini.</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Jadilah yang pertama memberikan ulasan!</p>
+                    <button type="button" @click="showReviewForm = true"
+                            class="mt-3 px-4 py-2 bg-[#f26b45] text-white text-xs font-bold rounded-xl shadow-sm">
+                        Tulis Ulasan Pertama
+                    </button>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════
+             SECTION: Pertanyaan Produk (Q&A)
+        ══════════════════════════════════════════════════════════ -->
+        <div class="mt-5 mb-4 flex flex-col gap-4"
+             x-data="{ showQuestionForm: false }">
+
+            <!-- Header Row -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-black text-[#191c1d]">Pertanyaan &amp; Jawaban</h2>
+                    @if($questions->count() > 0)
+                        <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-black">
+                            {{ $questions->count() }} pertanyaan
+                        </span>
+                    @endif
+                </div>
+                <button type="button" @click="showQuestionForm = !showQuestionForm"
+                        class="text-xs font-bold text-[#f26b45] hover:underline flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span x-text="showQuestionForm ? 'Tutup' : 'Ajukan Pertanyaan'"></span>
+                </button>
+            </div>
+
+            @if(session('question_success'))
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                    {{ session('question_success') }}
+                </div>
+            @endif
+
+            <!-- Question Form (collapsed by default) -->
+            <div x-show="showQuestionForm" x-cloak
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <form method="POST" action="{{ route('products.questions.store', $product['slug']) }}"
+                      class="space-y-3">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold text-[#191c1d] mb-1">Nama Anda:</label>
+                        <input type="text" name="guest_name" placeholder="Misal: Andi P."
+                               class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#f26b45]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#191c1d] mb-1">Pertanyaan Anda: <span class="text-red-500">*</span></label>
+                        <textarea name="question" rows="3" required minlength="10"
+                                  placeholder="Misal: Apakah bahan kaos ini cocok untuk sablon full color? Bagaimana ketebalan kainnya?"
+                                  class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#f26b45] resize-none"></textarea>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Minimal 10 karakter. Tim kami akan menjawab dalam 1×24 jam.</p>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" @click="showQuestionForm = false"
+                                class="px-4 py-2 border border-slate-200 text-xs font-bold rounded-lg text-slate-600">Batal</button>
+                        <button type="submit"
+                                class="px-4 py-2 bg-[#f26b45] text-white text-xs font-bold rounded-lg shadow-sm">
+                            Kirim Pertanyaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Questions List -->
+            @forelse($questions as $q)
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2.5">
+                    <!-- Question -->
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                            T
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold text-[#191c1d]">{{ $q->asker_name }}</span>
+                                <span class="text-[10px] text-slate-400">{{ $q->created_at->diffForHumans() }}</span>
+                            </div>
+                            <p class="text-xs text-[#58413b] leading-relaxed mt-0.5">{{ $q->question }}</p>
+                        </div>
+                    </div>
+                    <!-- Answer -->
+                    @if($q->is_answered && $q->answer)
+                        <div class="ml-9 flex items-start gap-2.5 bg-orange-50/60 rounded-xl p-3 border-l-2 border-[#f26b45]">
+                            <div class="w-7 h-7 rounded-full bg-[#ffdbd1] text-[#a93715] font-black text-xs flex items-center justify-center shrink-0">
+                                J
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-black text-[#a93715] uppercase tracking-wide">Tim Ciptaloka</span>
+                                </div>
+                                <p class="text-xs text-[#58413b] leading-relaxed mt-0.5">{{ $q->answer }}</p>
+                            </div>
+                        </div>
+                    @else
+                        <div class="ml-9 flex items-center gap-2 text-[11px] text-slate-400 italic">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Menunggu jawaban dari tim kami…</span>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center">
+                    <div class="text-2xl mb-2">💬</div>
+                    <p class="text-xs font-semibold text-slate-500">Belum ada pertanyaan untuk produk ini.</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Punya pertanyaan? Tanyakan sekarang!</p>
+                    <button type="button" @click="showQuestionForm = true"
+                            class="mt-3 px-4 py-2 bg-[#f26b45] text-white text-xs font-bold rounded-xl shadow-sm">
+                        Ajukan Pertanyaan Pertama
+                    </button>
+                </div>
+            @endforelse
+        </div>
+
         <!-- Size Chart Modal -->
         <x-modal name="showSizeChartModal" title="Panduan Ukuran Apparel">
             <div class="overflow-x-auto">

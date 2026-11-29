@@ -82,6 +82,16 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(ProductQuestion::class)->latest();
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class)->where('is_approved', true)->latest();
+    }
+
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class)->latest('id');

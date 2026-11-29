@@ -23,7 +23,11 @@
               maxPointsRp: {{ $maxPointsRp }},
               get pointsDiscountAmount() { return this.usePoints ? Math.min(this.maxPointsRp, Math.max(0, this.subtotal + this.shippingCost + this.insurance - this.couponDiscount)) : 0; },
               get totalBill() { return Math.max(0, (this.subtotal + this.shippingCost + this.insurance - this.couponDiscount) - this.pointsDiscountAmount); },
-              formatRupiah(num) { return 'Rp' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+              formatRupiah(num) { return 'Rp' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
+              init() {
+                  this.$nextTick(() => { const el = document.getElementById('payment-dock-total'); if (el) el.textContent = this.formatRupiah(this.totalBill); });
+                  this.$watch('totalBill', v => { const el = document.getElementById('payment-dock-total'); if (el) el.textContent = this.formatRupiah(v); });
+              }
           }">
         @csrf
 
@@ -50,6 +54,24 @@
                         </label>
                         @endif
                     </div>
+                </div>
+
+                {{-- Voucher / Coupon --}}
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2">
+                    <span class="text-xs font-bold text-[#191c1d]">Punya Kode Voucher?</span>
+                    @if($cart->coupon_code ?? false)
+                        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs">
+                            <span class="font-bold text-emerald-700">✓ {{ $cart->coupon_code }} (−Rp{{ number_format($summary['coupon_discount'] ?? 0, 0, ',', '.') }})</span>
+                            <a href="{{ route('cart.coupon.remove') }}" class="text-red-500 font-semibold hover:underline">Hapus</a>
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('cart.coupon.apply') }}" class="flex gap-2">
+                            @csrf
+                            <input type="text" name="coupon_code" placeholder="Contoh: CIPTAHEMAT" required
+                                   class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:border-[#f26b45] outline-none uppercase">
+                            <button type="submit" class="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800">Pakai</button>
+                        </form>
+                    @endif
                 </div>
 
                 {{-- Payment Methods --}}
@@ -129,12 +151,23 @@
 
     @section('bottom-bar')
         <div class="block md:hidden">
-            <x-sticky-dock total="Rp{{ number_format($summary['total_amount'] ?? 55000, 0, ',', '.') }}"
-                           originalTotal=""
-                           discountBadge="Lanjut Ringkasan & Upload Bukti"
-                           btnText="Tinjau Pesanan"
-                           btnType="submit"
-                           form="checkout-payment-form" />
+            <aside class="fixed inset-x-0 bottom-0 left-1/2 z-[80] w-full max-w-[420px] -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex flex-col">
+                        <span class="text-xs text-[#58413b]">Total Bayar:</span>
+                        <span id="payment-dock-total" class="text-xl font-extrabold text-[#191c1d] tracking-tight leading-tight">
+                            Rp{{ number_format(($summary['subtotal'] ?? 59000) + ($summary['shipping_cost'] ?? 15000) + ($summary['insurance_fee'] ?? 1000) - ($summary['coupon_discount'] ?? 0), 0, ',', '.') }}
+                        </span>
+                    </div>
+                    <button type="submit" form="checkout-payment-form"
+                            class="h-[52px] px-6 bg-[#f26b45] hover:bg-[#e0552f] text-white font-bold text-base rounded-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2">
+                        <span>Tinjau Pesanan</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </aside>
         </div>
     @endsection
 

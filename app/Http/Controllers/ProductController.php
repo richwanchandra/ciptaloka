@@ -73,7 +73,9 @@ class ProductController extends Controller
      */
     public function show($slug = 'kaos-redmango')
     {
-        $dbProduct = Product::where('slug', $slug)->with(['variants', 'category', 'deviceModels'])->first();
+        $dbProduct = Product::where('slug', $slug)
+            ->with(['variants', 'category', 'deviceModels', 'questions.user', 'reviews.user'])
+            ->first();
         abort_unless($dbProduct, 404);
 
         $previewType = $this->previewType($slug);
@@ -131,7 +133,19 @@ class ProductController extends Controller
             ],
         ];
 
-        return view('pages.product-detail', compact('product'));
+        // Questions & Reviews — pass raw collections to the view
+        $questions = $dbProduct->questions()->with('user')->get();
+        $reviews   = $dbProduct->reviews()->with('user')->get();
+
+        $reviewStats = [
+            'avg'   => round($reviews->avg('rating'), 1) ?: 0,
+            'count' => $reviews->count(),
+            'dist'  => collect([5,4,3,2,1])->mapWithKeys(fn ($star) => [
+                $star => $reviews->where('rating', $star)->count(),
+            ])->all(),
+        ];
+
+        return view('pages.product-detail', compact('product', 'questions', 'reviews', 'reviewStats'));
     }
 
     private function previewType(string $slug): string

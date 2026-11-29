@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductQuestionController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -23,6 +25,8 @@ use App\Http\Controllers\AuthController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [ProductController::class, 'index'])->name('catalog');
 Route::get('/produk/{slug?}', [ProductController::class, 'show'])->name('products.show');
+Route::post('/produk/{slug}/pertanyaan', [ProductQuestionController::class, 'store'])->name('products.questions.store');
+Route::post('/produk/{slug}/ulasan', [ProductReviewController::class, 'store'])->name('products.reviews.store');
 
 // 02 • Personalisasi & Studio Desain
 Route::get('/api/studio/assets', [StudioController::class, 'assetsJson'])->name('studio.assets.json');

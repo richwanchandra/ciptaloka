@@ -484,34 +484,81 @@
 
                                 {{-- MUG --}}
                                 @if ($previewType === 'mug')
-                                <svg data-preview="mug" viewBox="0 0 500 500" class="w-full h-full"
+                                <svg data-preview="mug" viewBox="0 0 500 540" class="w-full h-full"
                                      style="mix-blend-mode: multiply; position: absolute; inset: 0;"
                                      preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
+                                    {{-- Horizontal cylindrical shading: dark left edge, highlight, dark right edge --}}
                                     <linearGradient id="mCyl" x1="0" y1="0" x2="1" y2="0">
-                                      <stop offset="0%"   stop-color="#000" stop-opacity="0.32"/>
-                                      <stop offset="12%"  stop-color="#fff" stop-opacity="0.22"/>
-                                      <stop offset="30%"  stop-color="#fff" stop-opacity="0.08"/>
-                                      <stop offset="68%"  stop-color="#000" stop-opacity="0.00"/>
-                                      <stop offset="88%"  stop-color="#000" stop-opacity="0.14"/>
-                                      <stop offset="100%" stop-color="#000" stop-opacity="0.36"/>
+                                      <stop offset="0%"   stop-color="#000" stop-opacity="0.38"/>
+                                      <stop offset="10%"  stop-color="#fff" stop-opacity="0.28"/>
+                                      <stop offset="24%"  stop-color="#fff" stop-opacity="0.10"/>
+                                      <stop offset="58%"  stop-color="#000" stop-opacity="0.00"/>
+                                      <stop offset="82%"  stop-color="#000" stop-opacity="0.12"/>
+                                      <stop offset="100%" stop-color="#000" stop-opacity="0.40"/>
                                     </linearGradient>
                                     <linearGradient id="mV" x1="0" y1="0" x2="0" y2="1">
-                                      <stop offset="0%"   stop-color="#fff" stop-opacity="0.06"/>
-                                      <stop offset="100%" stop-color="#000" stop-opacity="0.16"/>
+                                      <stop offset="0%"   stop-color="#fff" stop-opacity="0.08"/>
+                                      <stop offset="60%"  stop-color="#000" stop-opacity="0.00"/>
+                                      <stop offset="100%" stop-color="#000" stop-opacity="0.20"/>
+                                    </linearGradient>
+                                    <linearGradient id="mRim" x1="0" y1="0" x2="1" y2="0">
+                                      <stop offset="0%"   stop-color="#b0bec8" stop-opacity="1.0"/>
+                                      <stop offset="40%"  stop-color="#e8edf2" stop-opacity="1.0"/>
+                                      <stop offset="100%" stop-color="#8fa0b0" stop-opacity="1.0"/>
+                                    </linearGradient>
+                                    <linearGradient id="mBase" x1="0" y1="0" x2="1" y2="0">
+                                      <stop offset="0%"   stop-color="#000" stop-opacity="0.22"/>
+                                      <stop offset="50%"  stop-color="#fff" stop-opacity="0.14"/>
+                                      <stop offset="100%" stop-color="#000" stop-opacity="0.22"/>
                                     </linearGradient>
                                   </defs>
-                                  <rect width="500" height="500" fill="white"/>
-                                  <path fill="white" d="M110 118 C110 104 118 98 134 98 L366 98 C382 98 390 104 390 118 L376 376 C374 406 342 420 250 420 C158 420 126 406 124 376 Z"/>
-                                  <path fill="url(#mCyl)" d="M110 118 C110 104 118 98 134 98 L366 98 C382 98 390 104 390 118 L376 376 C374 406 342 420 250 420 C158 420 126 406 124 376 Z"/>
-                                  <path fill="url(#mV)"   d="M110 118 C110 104 118 98 134 98 L366 98 C382 98 390 104 390 118 L376 376 C374 406 342 420 250 420 C158 420 126 406 124 376 Z"/>
-                                  <path fill="white" stroke="#00000020" stroke-width="2" d="M386 158 C460 158 480 198 480 230 C480 262 460 310 386 310"/>
-                                  <path fill="none" stroke="#fff" stroke-width="14" d="M386 162 C452 162 468 196 468 228 C468 260 452 302 386 302"/>
-                                  <path fill="none" stroke="#000" stroke-opacity="0.14" stroke-width="6" d="M388 162 C454 162 470 198 470 228 C470 258 454 300 388 300"/>
-                                  <ellipse cx="250" cy="98" rx="140" ry="34" fill="#c0c8d2" stroke="#8899aa" stroke-opacity="0.5" stroke-width="3"/>
-                                  <ellipse cx="250" cy="96" rx="118" ry="22" fill="#6b7a8a" fill-opacity="0.60"/>
-                                  <ellipse cx="250" cy="94" rx="102" ry="16" fill="#3b2008" fill-opacity="0.84"/>
-                                  <ellipse cx="250" cy="412" rx="122" ry="12" fill="#000" fill-opacity="0.10"/>
+                                  <rect width="500" height="540" fill="white"/>
+
+                                  {{-- Drop shadow under mug --}}
+                                  <ellipse cx="248" cy="454" rx="130" ry="14" fill="#000" fill-opacity="0.12"/>
+
+                                  {{-- Mug body: slightly tapered ceramic cylinder --}}
+                                  <path fill="white"
+                                        d="M108 120 C108 106 116 100 132 100 L368 100 C384 100 392 106 392 120
+                                           L386 400 C384 432 346 448 248 448 C150 448 116 432 114 400 Z"/>
+                                  <path fill="url(#mCyl)"
+                                        d="M108 120 C108 106 116 100 132 100 L368 100 C384 100 392 106 392 120
+                                           L386 400 C384 432 346 448 248 448 C150 448 116 432 114 400 Z"/>
+                                  <path fill="url(#mV)"
+                                        d="M108 120 C108 106 116 100 132 100 L368 100 C384 100 392 106 392 120
+                                           L386 400 C384 432 346 448 248 448 C150 448 116 432 114 400 Z"/>
+
+                                  {{-- Specular highlight strip on the left side --}}
+                                  <path fill="#fff" fill-opacity="0.18" d="M128 108 L136 108 L136 428 C130 420 120 406 118 390 Z"/>
+
+                                  {{-- Handle (D-shape) --}}
+                                  <path fill="white" stroke="#00000018" stroke-width="2"
+                                        d="M388 162 C474 162 494 204 494 240 C494 276 474 318 388 318"/>
+                                  {{-- Handle inner edge thickness --}}
+                                  <path fill="none" stroke="#fff" stroke-width="20"
+                                        d="M390 174 C462 174 480 208 480 240 C480 272 462 306 390 306"/>
+                                  <path fill="none" stroke="#000" stroke-opacity="0.16" stroke-width="8"
+                                        d="M390 174 C462 174 480 208 480 240 C480 272 462 306 390 306"/>
+                                  {{-- Handle attachment shadows --}}
+                                  <ellipse cx="389" cy="168" rx="7" ry="5" fill="#000" fill-opacity="0.14"/>
+                                  <ellipse cx="389" cy="312" rx="7" ry="5" fill="#000" fill-opacity="0.14"/>
+
+                                  {{-- Top rim ellipse (ceramic lip) --}}
+                                  <ellipse cx="250" cy="100" rx="142" ry="36" fill="url(#mRim)" stroke="#8899aa" stroke-opacity="0.4" stroke-width="2"/>
+                                  {{-- Inner rim darkness (depth) --}}
+                                  <ellipse cx="250" cy="98" rx="122" ry="24" fill="#6b7a8a" fill-opacity="0.55"/>
+                                  <ellipse cx="250" cy="96" rx="106" ry="17" fill="#3b2008" fill-opacity="0.80"/>
+                                  <ellipse cx="250" cy="94" rx="88"  ry="11" fill="#1e120a" fill-opacity="0.60"/>
+
+                                  {{-- Base bottom ellipse --}}
+                                  <ellipse cx="248" cy="444" rx="128" ry="18" fill="white" stroke="#00000018" stroke-width="2"/>
+                                  <ellipse cx="248" cy="444" rx="128" ry="18" fill="url(#mBase)"/>
+
+                                  {{-- Left side-seam crease --}}
+                                  <line x1="114" y1="122" x2="116" y2="398" stroke="#000" stroke-opacity="0.08" stroke-width="2"/>
+                                  {{-- Right side-seam crease --}}
+                                  <line x1="386" y1="122" x2="384" y2="398" stroke="#000" stroke-opacity="0.08" stroke-width="2"/>
                                 </svg>
                                 @endif
 
@@ -716,29 +763,19 @@
 
             {{-- RIGHT: Controls Panel --}}
             <div class="md:col-span-5 flex flex-col gap-3">
-                {{-- Device Model Selector (for Casing HP) --}}
+                {{-- Device Model Selector (for Casing HP) - hidden per UI spec --}}
                 <template x-if="deviceModels.length > 0">
-                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
-                        <span class="text-xs font-bold text-[#191c1d] block">Pilih Merek & Tipe Perangkat HP:</span>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select x-model="selectedBrand" @change="onBrandChange()" class="px-2.5 py-2 border border-slate-200 rounded-xl text-xs">
-                                <template x-for="b in brands" :key="b">
-                                    <option :value="b" x-text="b"></option>
-                                </template>
-                            </select>
-                            <select x-model="selectedDeviceId" class="px-2.5 py-2 border border-slate-200 rounded-xl text-xs">
-                                <template x-for="dev in filteredDevices" :key="dev.id">
-                                    <option :value="dev.id" :disabled="isDeviceOut(dev)"
-                                            x-text="dev.model_name + (dev.stock <= 0 ? ' — Stok Habis' : ' — ' + dev.stock + ' pcs')"></option>
-                                </template>
-                            </select>
-                        </div>
-                        <div class="flex items-center gap-2 text-[10px]">
-                            <span class="px-1.5 py-0.5 rounded-full font-bold"
-                                  :class="isDeviceOut(selectedDevice) ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'"
-                                  x-text="selectedDevice ? (isDeviceOut(selectedDevice) ? 'Tipe HP habis' : 'Stok tipe HP: ' + selectedDevice.stock + ' pcs') : 'Pilih tipe HP'"></span>
-                            <span x-show="isDeviceOut(selectedDevice)" class="text-red-600 font-semibold">Pilih tipe HP yang tersedia untuk melanjutkan.</span>
-                        </div>
+                    <div class="hidden">
+                        <select x-model="selectedBrand" @change="onBrandChange()">
+                            <template x-for="b in brands" :key="b">
+                                <option :value="b" x-text="b"></option>
+                            </template>
+                        </select>
+                        <select x-model="selectedDeviceId">
+                            <template x-for="dev in filteredDevices" :key="dev.id">
+                                <option :value="dev.id" :disabled="isDeviceOut(dev)" x-text="dev.model_name"></option>
+                            </template>
+                        </select>
                     </div>
                 </template>
 
@@ -878,8 +915,8 @@
                 {{-- Error Banner dekat tombol aksi --}}
                 <div x-show="uploadError" x-cloak class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700" x-text="uploadError"></div>
 
-                {{-- Action Buttons (Mobile & Desktop) --}}
-                <div class="grid grid-cols-2 gap-2">
+                {{-- Action Buttons (Desktop only — mobile uses sticky dock) --}}
+                <div class="hidden md:grid grid-cols-2 gap-2">
                     <button type="button" @click="prepareCompositeAndSubmit('preview')" :disabled="isSubmitting || isOutOfStock"
                             class="h-11 border border-[#f26b45] text-[#f26b45] hover:bg-orange-50 font-bold text-xs rounded-xl disabled:opacity-50 disabled:cursor-not-allowed">
                         <span x-show="!isSubmitting">Pratinjau Desain</span>
@@ -897,9 +934,30 @@
 
     @section('bottom-bar')
         <div class="block md:hidden">
-            <x-sticky-dock total="{{ $product->formatted_price }}" originalTotal="" discountBadge="{{ $printArea }}"
-                           btnText="Simpan ke Keranjang"
-                           onclick="window.dispatchEvent(new CustomEvent('studio-submit-cart'))" />
+            <aside class="fixed inset-x-0 bottom-0 left-1/2 z-[80] w-full max-w-[420px] -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-col min-w-0">
+                        <span class="text-[10px] text-[#58413b]">{{ $product->name }}</span>
+                        <span class="text-base font-extrabold text-[#191c1d] leading-tight">{{ $product->formatted_price }}</span>
+                        <span class="text-[10px] text-slate-400 truncate">{{ $printArea }}</span>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button type="button"
+                                onclick="window.dispatchEvent(new CustomEvent('studio-submit-preview'))"
+                                class="h-[52px] px-4 border border-[#f26b45] text-[#f26b45] font-bold text-xs rounded-xl flex items-center justify-center">
+                            Pratinjau
+                        </button>
+                        <button type="button"
+                                onclick="window.dispatchEvent(new CustomEvent('studio-submit-cart'))"
+                                class="h-[52px] px-4 bg-[#f26b45] text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1">
+                            Simpan
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </aside>
         </div>
     @endsection
 </x-layouts.app>

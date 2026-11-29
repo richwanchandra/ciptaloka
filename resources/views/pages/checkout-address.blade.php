@@ -67,6 +67,18 @@
             </div>
 
             @if($addresses->isNotEmpty())
+            {{-- Selected address summary (reactive) --}}
+            <div x-show="selectedAddressId" class="mt-2 rounded-xl bg-[#fff6f3] border border-orange-100 px-4 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                    <span class="text-[10px] font-bold text-[#a93715] uppercase tracking-wide">Alamat Terpilih:</span>
+                    @foreach($addresses as $addr)
+                    <div x-show="Number(selectedAddressId) === {{ $addr->id }}" class="text-xs font-bold text-[#191c1d] truncate">{{ $addr->recipient_name }} — {{ $addr->full_address }}, {{ $addr->city }}</div>
+                    @endforeach
+                </div>
+                <svg class="w-5 h-5 text-[#f26b45] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
             <div class="hidden md:flex justify-end mt-4">
                 <button type="submit"
                         class="px-6 h-11 bg-[#f26b45] hover:bg-[#e0552f] text-white font-bold text-sm rounded-xl shadow-md">
@@ -121,7 +133,7 @@
                 </label>
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" @click="showAddAddressModal = false" class="px-4 py-2 border border-slate-200 text-xs font-bold rounded-lg text-slate-600">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-[#f26b45] text-white text-xs font-bold rounded-lg shadow-sm">Simpan ke Database</button>
+                    <button type="submit" class="px-4 py-2 bg-[#f26b45] text-white text-xs font-bold rounded-lg shadow-sm">Simpan Alamat</button>
                 </div>
             </form>
         </x-modal>
@@ -130,12 +142,21 @@
 
     @section('bottom-bar')
         <div class="block md:hidden">
-            <x-sticky-dock total="Rp{{ number_format($subtotal, 0, ',', '.') }}"
-                           originalTotal=""
-                           discountBadge="Alamat Pengiriman Terpilih"
-                           btnText="Lanjut ke Pengiriman"
-                           btnType="submit"
-                           form="checkout-address-select-form" />
+            <aside class="fixed inset-x-0 bottom-0 left-1/2 z-[80] w-full max-w-[420px] -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex flex-col flex-1 min-w-0">
+                        <span class="text-[10px] text-[#58413b]">Alamat Terpilih:</span>
+                        @foreach($addresses as $addr)
+                        <span x-show="Number(selectedAddressId) === {{ $addr->id }}" class="text-xs font-bold text-[#191c1d] truncate">{{ $addr->recipient_name }}, {{ $addr->city }}</span>
+                        @endforeach
+                        <span x-show="!selectedAddressId" class="text-xs text-slate-400">Pilih alamat di atas</span>
+                    </div>
+                    <button type="submit" form="checkout-address-select-form"
+                            class="h-[52px] px-6 bg-[#f26b45] hover:bg-[#e0552f] text-white font-bold text-sm rounded-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 shrink-0">
+                        <span>Lanjut →</span>
+                    </button>
+                </div>
+            </aside>
         </div>
     @endsection
 
