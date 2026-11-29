@@ -33,6 +33,10 @@
                     <div class="bg-white rounded-2xl p-4 shadow-sm border flex flex-col gap-3 {{ $hasStockIssue ? 'border-red-300 ring-1 ring-red-100' : 'border-slate-100' }}">
                         <div class="flex items-start gap-3">
                             <div class="w-24 h-28 rounded-xl bg-slate-50 border border-slate-200 relative overflow-hidden flex items-center justify-center shrink-0" data-cart-preview="{{ $item['preview_type'] }}">
+                                @if(!empty($item['canvas_preview']))
+                                    {{-- The saved canvas preview already contains both the product and its artwork. --}}
+                                    <img src="{{ $item['canvas_preview'] }}" alt="Preview {{ $item['name'] }}" class="w-full h-full object-contain" data-cart-canvas-preview>
+                                @else
                                 @if($item['preview_type'] === 'shirt')
                                     <svg viewBox="0 0 400 400" class="w-full h-full">
                                         <path fill="{{ $item['color_hex'] }}" stroke="#00000033" stroke-width="3" d="M140 60 L112 70 L58 122 L86 168 L112 152 L112 342 Q112 352 122 352 L278 352 Q288 352 288 342 L288 152 L314 168 L342 122 L288 70 L260 60 C250 92 220 104 200 104 C180 104 150 92 140 60 Z"/>
@@ -82,6 +86,7 @@
                                             <span class="text-[7px] font-black uppercase leading-tight text-center break-words max-w-full" style="color: {{ $item['text_color'] }};">{{ $item['custom_text'] }}</span>
                                         @endif
                                     </div>
+                                @endif
                                 @endif
                             </div>
 
