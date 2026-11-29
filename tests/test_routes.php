@@ -34,7 +34,7 @@ $routes = [
     '/komplain/status/TKT-2026-992' => 'Support Return Status',
     '/hubungi-kami' => 'Support Contact',
     '/masuk' => 'Auth Login',
-    '/daftar-kreator' => 'Auth Register',
+    '/akun/daftar' => 'Auth Register',
     '/admin/login' => 'Admin Login',
 ];
 
@@ -162,6 +162,30 @@ if ($customer) {
         $failed++;
     }
     $kernel->terminate($req, $res);
+}
+
+// Ciptaloka logo branding check (Frontend & Admin)
+$brandingChecks = ['/', '/masuk', '/akun/daftar', '/admin/login'];
+foreach ($brandingChecks as $uri) {
+    $html = $kernel->handle(Illuminate\Http\Request::create($uri, 'GET'))->getContent();
+    if (str_contains($html, 'images/ciptaloka-logo.png')) {
+        echo " [OK LOGO] {$uri}\n";
+        $passed++;
+    } else {
+        echo " [ERR LOGO] {$uri} missing ciptaloka-logo.png\n";
+        $failed++;
+    }
+}
+if ($superAdmin) {
+    Illuminate\Support\Facades\Auth::login($superAdmin);
+    $adminHtml = $kernel->handle(Illuminate\Http\Request::create('/admin', 'GET'))->getContent();
+    if (str_contains($adminHtml, 'images/ciptaloka-logo.png')) {
+        echo " [OK LOGO] /admin\n";
+        $passed++;
+    } else {
+        echo " [ERR LOGO] /admin missing ciptaloka-logo.png\n";
+        $failed++;
+    }
 }
 
 echo "========================================================\n";

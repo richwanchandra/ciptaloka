@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 540" width="800" height="864" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>Mockup Tote Bag</title>
+  <defs>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="10" stdDeviation="13" flood-color="#000" flood-opacity="0.22"/>
+    </filter>
+    <filter id="fabric">
+      <feTurbulence type="fractalNoise" baseFrequency="0.80 0.80" numOctaves="3" seed="8" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="soft-light"/>
+    </filter>
+    <linearGradient id="bagH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.24"/>
+      <stop offset="16%"  stop-color="#fff" stop-opacity="0.14"/>
+      <stop offset="50%"  stop-color="#000" stop-opacity="0.00"/>
+      <stop offset="82%"  stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="bagV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="handleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <!-- Bag body -->
+    <path fill="#1E3A8A"
+          d="M86 170 Q250 148 414 170 L396 450 Q250 468 104 450 Z"/>
+  </g>
+
+  <path fill="#777" fill-opacity="0.04" filter="url(#fabric)"
+        d="M86 170 Q250 148 414 170 L396 450 Q250 468 104 450 Z"/>
+
+  <path fill="url(#bagH)"
+        d="M86 170 Q250 148 414 170 L396 450 Q250 468 104 450 Z"/>
+  <path fill="url(#bagV)"
+        d="M86 170 Q250 148 414 170 L396 450 Q250 468 104 450 Z"/>
+
+  <!-- Handle left -->
+  <path fill="none" stroke="#1E3A8A" stroke-width="18" stroke-linecap="round"
+        d="M148 170 C148 72 258 72 258 170"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.22" stroke-width="18" stroke-linecap="round"
+        d="M148 170 C148 72 258 72 258 170"/>
+  <path fill="none" stroke="#1E3A8A" stroke-width="14" stroke-linecap="round"
+        d="M148 170 C148 72 258 72 258 170"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.12" stroke-width="8" stroke-linecap="round"
+        d="M148 170 C148 72 258 72 258 170"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"
+        d="M150 170 C150 76 256 76 256 170"/>
+
+  <!-- Handle right -->
+  <path fill="none" stroke="#1E3A8A" stroke-width="18" stroke-linecap="round"
+        d="M242 170 C242 72 352 72 352 170"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.22" stroke-width="18" stroke-linecap="round"
+        d="M242 170 C242 72 352 72 352 170"/>
+  <path fill="none" stroke="#1E3A8A" stroke-width="14" stroke-linecap="round"
+        d="M242 170 C242 72 352 72 352 170"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.12" stroke-width="8" stroke-linecap="round"
+        d="M242 170 C242 72 352 72 352 170"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"
+        d="M244 170 C244 76 350 76 350 170"/>
+
+  <!-- Bottom corner shadows (3D depth) -->
+  <path fill="#000000" fill-opacity="0.14"
+        d="M104 450 Q94 452 86 170 L110 174 Z"/>
+  <path fill="#000000" fill-opacity="0.14"
+        d="M396 450 Q406 452 414 170 L390 174 Z"/>
+
+  <!-- Bottom seam -->
+  <path fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="2"
+        d="M104 450 Q250 468 396 450"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"
+        d="M106 446 Q250 464 394 446"/>
+
+  <!-- Left side seam -->
+  <path fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="1.5"
+        d="M86 170 L104 450"/>
+  <!-- Right side seam -->
+  <path fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="1.5"
+        d="M414 170 L396 450"/>
+
+  <!-- Top fold crease highlight -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.20" stroke-width="2"
+        d="M88 174 Q250 152 412 174"/>
+
+  <!-- Floor shadow -->
+  <ellipse cx="250" cy="470" rx="150" ry="14" fill="#000000" fill-opacity="0.08"/>
+</svg>

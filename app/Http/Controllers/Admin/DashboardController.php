@@ -7,10 +7,13 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\SupportTicket;
+use App\Services\StockService;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+    public function __construct(private StockService $stockService) {}
+
     public function index()
     {
         // Stats
@@ -45,9 +48,14 @@ class DashboardController extends Controller
         // Open support tickets
         $openTickets = SupportTicket::whereIn('status', ['submitted', 'under_review'])->count();
 
+        // Inventory alerts
+        $stockSummary = $this->stockService->summary();
+        $lowStockItems = $this->stockService->lowStockItems(6);
+
         return view('admin.dashboard.index', compact(
             'totalOrders', 'totalRevenue', 'totalProducts', 'totalUsers',
-            'recentOrders', 'ordersByStatus', 'revenueByDay', 'openTickets'
+            'recentOrders', 'ordersByStatus', 'revenueByDay', 'openTickets',
+            'stockSummary', 'lowStockItems'
         ));
     }
 }

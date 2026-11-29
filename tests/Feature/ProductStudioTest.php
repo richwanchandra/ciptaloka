@@ -129,11 +129,11 @@ class ProductStudioTest extends TestCase
 
         $expected = [
             'kaos-redmango' => 25,
-            'hoodie-jumper' => 5,
-            'mug-keramik' => 1,
-            'tote-bag-canvas' => 1,
-            'tumbler-vacuum' => 1,
-            'casing-armor' => 1,
+            'hoodie-jumper' => 30,
+            'mug-keramik' => 5,
+            'tote-bag-canvas' => 5,
+            'tumbler-vacuum' => 5,
+            'casing-armor' => 5,
         ];
 
         foreach ($expected as $slug => $count) {
@@ -178,7 +178,7 @@ class ProductStudioTest extends TestCase
             'clipart' => '★',
             'rotation' => 45,
             'scale' => 1.2,
-            'uploaded_image' => UploadedFile::fake()->image('desain.jpg', 100, 100),
+            'uploaded_image' => UploadedFile::fake()->image('desain.jpg', 400, 400),
         ]);
 
         $design = Design::latest('id')->firstOrFail();

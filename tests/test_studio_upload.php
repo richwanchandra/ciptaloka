@@ -68,6 +68,33 @@ $location = $postRes->headers->get('Location') ?? '';
 echo "POST Studio Casing Save: " . $postRes->getStatusCode() . " -> {$location}" . PHP_EOL;
 $kernel->terminate($postReq, $postRes);
 
+// 3b. Direct Simpan ke Keranjang (submit_action=cart) without uploaded image -> redirects straight to /keranjang
+$cartSaveReq = Illuminate\Http\Request::create('/studio/simpan', 'POST', [
+    '_token' => $token,
+    'product' => 'tote-bag-canvas',
+    'selected_color' => 'Natural',
+    'selected_size' => 'L',
+    'custom_text' => 'HALO CIPTA',
+    'text_color' => '#f26b45',
+    'font_family' => 'Inter',
+    'pos_x' => 50,
+    'pos_y' => 50,
+    'rotation' => 0,
+    'scale' => 1,
+    'crop_ratio' => 'free',
+    'submit_action' => 'cart',
+    'preview_data_url' => '',
+], $cookies);
+$cartSaveRes = $kernel->handle($cartSaveReq);
+$cartSaveLoc = $cartSaveRes->headers->get('Location') ?? '';
+echo "Direct Save to Cart (submit_action=cart): " . ($cartSaveRes->getStatusCode() === 302 && str_contains($cartSaveLoc, '/keranjang') ? 'YES' : 'NO (' . $cartSaveRes->getStatusCode() . ' -> ' . $cartSaveLoc . ')') . PHP_EOL;
+$kernel->terminate($cartSaveReq, $cartSaveRes);
+$directCartItem = App\Models\CartItem::latest('id')->first();
+if ($directCartItem && ($directCartItem->design_snapshot['custom_text'] ?? null) === 'HALO CIPTA') {
+    $directCartItem->design?->delete();
+    $directCartItem->delete();
+}
+
 $cartItem = App\Models\CartItem::latest('id')->first();
 echo "CartItem Snapshot Created: " . ($cartItem ? 'YES' : 'NO') . PHP_EOL;
 echo "Raw Path in user-designs/raw/: " . (str_starts_with((string) $cartItem?->raw_file_path, 'user-designs/raw/') ? 'YES' : 'NO') . PHP_EOL;

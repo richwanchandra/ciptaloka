@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title ?? 'Ciptaloka Mobile Prototype' }} - Ciptaloka</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/ciptaloka-logo.png') }}">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,8 +105,9 @@
                 @if(request()->routeIs('studio', 'studio.preview')) data-studio-layout @endif
                 :class="viewportMode === 'mobile' ? 'max-w-[420px]' : (viewportMode === 'tablet' ? 'max-w-[768px]' : 'max-w-5xl')">
             <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#f26b45] text-white font-bold text-[10px]">C</span>
-                <span class="font-bold text-white tracking-wide uppercase">Ciptaloka Prototype</span>
+                <a href="{{ route('home') }}" class="inline-flex items-center px-2 py-1 rounded-lg bg-white shadow-xs">
+                    <img src="{{ asset('images/ciptaloka-logo.png') }}" alt="Ciptaloka" class="h-4 w-auto object-contain">
+                </a>
                 <span class="px-2 py-0.5 rounded-full bg-slate-800 text-orange-400 font-semibold border border-slate-700">Figma 102:2</span>
             </div>
 
@@ -437,7 +439,7 @@
 
                         <!-- Group 6 -->
                         <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">06 • Autentikasi Kreator & Pelanggan</h4>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">06 • Autentikasi Pelanggan</h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <a href="{{ route('auth.login') }}" class="p-3 rounded-xl border border-slate-200 hover:border-[#f26b45] hover:bg-orange-50/50 transition-all flex items-center gap-3">
                                     <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">53</span>
@@ -449,8 +451,8 @@
                                 <a href="{{ route('auth.register') }}" class="p-3 rounded-xl border border-slate-200 hover:border-[#f26b45] hover:bg-orange-50/50 transition-all flex items-center gap-3">
                                     <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">54</span>
                                     <div>
-                                        <div class="text-xs font-bold text-slate-800">Daftar Akun Kreator</div>
-                                        <div class="text-[11px] text-slate-500">Buka toko & mulai jualan</div>
+                                        <div class="text-xs font-bold text-slate-800">Daftar Akun Pelanggan</div>
+                                        <div class="text-[11px] text-slate-500">Buat akun & mulai belanja</div>
                                     </div>
                                 </a>
                             </div>

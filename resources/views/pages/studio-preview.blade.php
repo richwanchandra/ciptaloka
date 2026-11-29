@@ -15,7 +15,7 @@
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
         <div class="aspect-square bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-center relative overflow-hidden lg:col-span-7" data-preview-type="{{ $previewType }}">
-            <div class="absolute top-3 right-3 z-20 rounded-full bg-slate-900/70 px-2.5 py-1 text-[10px] font-bold text-white" data-safe-side="{{ $safeArea['side'] }}">{{ $safeArea['side'] }}</div>
+            <div class="absolute top-3 right-3 z-20 rounded-full bg-slate-900/70 px-2.5 py-1 text-[10px] font-bold text-white" data-safe-side="{{ $safeArea['data_side'] ?? $safeArea['side'] }}">{{ $safeArea['side'] }}</div>
             <svg x-show="previewType === 'shirt'" data-preview="shirt" viewBox="0 0 400 400" class="w-full h-full">
                 <path :fill="colorHex" stroke="#00000033" stroke-width="2" d="M140 60 L112 70 L58 122 L86 168 L112 152 L112 342 Q112 352 122 352 L278 352 Q288 352 288 342 L288 152 L314 168 L342 122 L288 70 L260 60 C250 92 220 104 200 104 C180 104 150 92 140 60 Z"/>
             </svg>
@@ -47,15 +47,20 @@
 
             <div class="absolute z-10 border-2 border-dashed border-[#f26b45] rounded-xl flex items-center justify-center overflow-hidden p-2 bg-transparent"
                  style="top:{{ $printSide['area_top_pct'] ?? 20 }}%; left:{{ $printSide['area_left_pct'] ?? 25 }}%; width:{{ $printSide['area_width_pct'] ?? 50 }}%; height:{{ $printSide['area_height_pct'] ?? 60 }}%;"
-                 data-safe-area="{{ $previewType }}">
+                 data-safe-area="{{ $previewType }}"
+                 data-safe-label="{{ $safeArea['data_label'] ?? $safeArea['label'] }}"
+                 data-safe-side="{{ $safeArea['data_side'] ?? $safeArea['side'] }}">
                 <div class="relative flex h-full w-full flex-col items-center justify-center gap-1 text-center"
                      style="transform: rotate({{ $design?->rotation ?? 0 }}deg) scale({{ $design?->scale ?? 1 }});">
                     @if($design)
                         @if($design->metadata['studio_asset']['file_url'] ?? null)
                             <img src="{{ $design->metadata['studio_asset']['file_url'] }}" alt="Clipart" class="max-h-[35%] max-w-[60%] object-contain">
                         @endif
+                        @if($design->metadata['clipart'] ?? null)
+                            <span class="text-2xl leading-none" data-saved-clipart="{{ $design->metadata['clipart'] }}">{{ $design->metadata['clipart'] }}</span>
+                        @endif
                         @if($design->metadata['uploaded_image_url'] ?? $design->preview_image_url ?? null)
-                            <img src="{{ $design->metadata['uploaded_image_url'] ?? $design->preview_image_url }}" alt="Gambar desain pelanggan" class="max-h-[80%] max-w-[88%] w-full object-contain" data-saved-upload>
+                            <img src="{{ $design->metadata['uploaded_image_url'] ?? $design->preview_image_url }}" alt="Gambar desain pelanggan" class="max-h-[55%] max-w-[82%] w-full object-contain" data-saved-upload>
                         @endif
                         @if($design->custom_text)
                             <span class="max-w-full break-words text-sm font-black tracking-tight uppercase" style="color: {{ $design->text_color }};" data-saved-text="{{ $design->custom_text }}">{{ $design->custom_text }}</span>
@@ -76,6 +81,16 @@
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Produk</span><strong class="text-[#191c1d]">{{ $product->name }}</strong></div>
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Bahan</span><strong class="text-[#191c1d]">{{ $product->material }}</strong></div>
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Area Cetak</span><strong class="text-[#191c1d]">{{ $safeArea['label'] }}</strong></div>
+                @if($design)
+                    <div class="py-1 border-b border-slate-100">
+                        <span class="text-[#58413b]">
+                            Warna: {{ $design->metadata['product_color_name'] ?? 'Putih' }}
+                            @if($design->metadata['product_size'] ?? null)
+                                · Ukuran: {{ $design->metadata['product_size'] }}
+                            @endif
+                        </span>
+                    </div>
+                @endif
                 <div class="flex items-center justify-between py-1 border-b border-slate-100"><span>Teknik Cetak</span><strong class="text-[#047857]">{{ $product->print_technique }}</strong></div>
                 @if($design?->metadata['customization_notes'] ?? null)
                 <div class="py-1 text-amber-800 bg-amber-50 rounded-lg px-2.5">Catatan: {{ $design->metadata['customization_notes'] }}</div>

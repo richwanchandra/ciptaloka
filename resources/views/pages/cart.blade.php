@@ -3,32 +3,34 @@
     <x-navbar variant="subpage" title="Keranjang Belanja ({{ count($cartItems) }})" :backUrl="route('home')" />
 
     @php
-        $initialQty = (int) ($cartItems[0]['qty'] ?? 1);
-        $initialSubtotal = collect($cartItems)->sum(fn ($i) => ($i['raw_price'] ?? 0) * ($i['qty'] ?? 1));
+        $initialSubtotal = $summary['subtotal'] ?? collect($cartItems)->sum(fn ($i) => ($i['raw_price'] ?? 0) * ($i['qty'] ?? 1));
+        $appliedDiscount = $couponDiscount ?? 0;
+        $finalTotal = max(0, $initialSubtotal - $appliedDiscount);
     @endphp
 
-    <div class="px-4 py-3 flex-1 pb-28 md:pb-8"
-         x-data="{
-             qty: {{ $initialQty }},
-             voucherCode: '',
-             voucherApplied: false,
-             baseTotal: {{ $initialSubtotal }},
-             singlePrice: {{ $cartItems[0]['raw_price'] ?? 59000 }},
-             itemCount: {{ count($cartItems) }},
-             get subtotal() { return this.itemCount === 1 ? (this.singlePrice * this.qty) : this.baseTotal; },
-             get discount() { return this.voucherApplied ? 10000 : 0; },
-             get total() { return Math.max(0, this.subtotal - this.discount); },
-             formatRupiah(num) {
-                 return 'Rp' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-             }
-         }">
+    <div class="px-4 py-3 flex-1 pb-28 md:pb-8">
+        @if(session('success'))
+            <div class="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{{ $errors->first() }}</div>
+        @endif
+        @if($stockBlocked ?? false)
+            <div class="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700">
+                Stok beberapa item berubah sejak dimasukkan ke keranjang. Sesuaikan jumlah atau hapus item bertanda merah sebelum lanjut ke checkout.
+            </div>
+        @endif
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
             <div class="md:col-span-7 flex flex-col gap-3.5">
                 <x-stepper :step="1" />
 
                 @foreach ($cartItems as $item)
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-3">
+                    @php
+                        $stockStatus = $item['stock_status'] ?? 'untracked';
+                        $hasStockIssue = (bool) ($item['has_stock_issue'] ?? false);
+                    @endphp
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border flex flex-col gap-3 {{ $hasStockIssue ? 'border-red-300 ring-1 ring-red-100' : 'border-slate-100' }}">
                         <div class="flex items-start gap-3">
                             <div class="w-24 h-28 rounded-xl bg-slate-50 border border-slate-200 relative overflow-hidden flex items-center justify-center shrink-0" data-cart-preview="{{ $item['preview_type'] }}">
                                 @if($item['preview_type'] === 'shirt')
@@ -87,12 +89,27 @@
                                 <h3 class="text-xs font-bold text-[#191c1d] leading-snug">{{ $item['name'] }}</h3>
                                 <p class="text-[11px] text-[#58413b] mt-0.5">{{ $item['variant'] }}</p>
                                 <p class="text-[10px] text-teal-700 font-semibold mt-0.5">{{ $item['print_side'] }}</p>
+                                <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold
+                                    {{ $stockStatus === 'out' ? 'bg-red-100 text-red-700' : ($stockStatus === 'low' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700') }}">
+                                    {{ $item['stock_label'] ?? 'Stok Tersedia' }}
+                                    @if(($item['available_stock'] ?? null) !== null && $stockStatus !== 'out')
+                                        · maks. {{ $item['max_qty'] }}
+                                    @endif
+                                </span>
                                 @if(!empty($item['customization_notes']))
                                     <p class="text-[10px] text-amber-700 mt-0.5 truncate">Catatan: {{ $item['customization_notes'] }}</p>
                                 @endif
                                 <div class="text-sm font-extrabold text-[#f26b45] mt-2">{{ $item['price'] }}</div>
                             </div>
                         </div>
+
+                        @if($hasStockIssue)
+                            <div class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 space-y-1">
+                                @foreach(($item['stock_issues'] ?? []) as $issue)
+                                    <p class="text-[11px] font-semibold text-red-700">⚠ {{ $issue }}</p>
+                                @endforeach
+                            </div>
+                        @endif
 
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
                             <div class="flex items-center gap-2">
@@ -115,14 +132,12 @@
                                     @csrf @method('PATCH')
                                     <button type="submit" name="quantity" value="{{ max(1, $item['qty'] - 1) }}" class="w-8 h-8 flex items-center justify-center font-bold text-slate-700 hover:bg-slate-200">-</button>
                                     <span class="w-8 text-center text-xs font-bold text-[#191c1d]">{{ $item['qty'] }}</span>
-                                    <button type="submit" name="quantity" value="{{ $item['qty'] + 1 }}" class="w-8 h-8 flex items-center justify-center font-bold text-slate-700 hover:bg-slate-200">+</button>
+                                    <button type="submit" name="quantity" value="{{ $item['qty'] + 1 }}"
+                                            {{ $item['qty'] >= ($item['max_qty'] ?? 999) ? 'disabled' : '' }}
+                                            class="w-8 h-8 flex items-center justify-center font-bold text-slate-700 hover:bg-slate-200 disabled:text-slate-300 disabled:cursor-not-allowed">+</button>
                                 </form>
                             @else
-                                <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-                                    <button type="button" @click="if(qty > 1) qty--" class="w-8 h-8 flex items-center justify-center font-bold text-slate-700 hover:bg-slate-200">-</button>
-                                    <span class="w-8 text-center text-xs font-bold text-[#191c1d]" x-text="qty">1</span>
-                                    <button type="button" @click="qty++" class="w-8 h-8 flex items-center justify-center font-bold text-slate-700 hover:bg-slate-200">+</button>
-                                </div>
+                                <span class="text-xs font-bold text-[#191c1d]">Qty: {{ $item['qty'] }}</span>
                             @endif
                         </div>
                     </div>
@@ -136,37 +151,56 @@
             </div>
 
             <div class="md:col-span-5 flex flex-col gap-3.5 md:sticky md:top-4">
+                {{-- Server-Backed Coupon Form --}}
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2">
                     <span class="text-xs font-bold text-[#191c1d]">Punya Kode Promo / Kupon?</span>
-                    <div class="flex gap-2">
-                        <input type="text" x-model="voucherCode" placeholder="Contoh: CIPTAHEMAT"
-                               class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:border-[#f26b45] outline-none">
-                        <button type="button" @click="voucherApplied = true"
-                                class="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800">Pakai</button>
-                    </div>
-                    <div x-show="voucherApplied" class="text-[11px] text-[#047857] font-semibold">✓ Diskon Rp10.000 diterapkan</div>
+                    @if($couponCode)
+                        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs">
+                            <span class="font-bold text-emerald-700">✓ {{ $couponCode }} (−Rp{{ number_format($appliedDiscount, 0, ',', '.') }})</span>
+                            <form method="POST" action="{{ route('cart.coupon.remove') }}">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="text-red-500 font-semibold hover:underline">Hapus</button>
+                            </form>
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('cart.coupon.apply') }}" class="flex gap-2">
+                            @csrf
+                            <input type="text" name="coupon_code" placeholder="Contoh: CIPTAHEMAT" required
+                                   class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:border-[#f26b45] outline-none uppercase">
+                            <button type="submit" class="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800">Pakai</button>
+                        </form>
+                    @endif
                 </div>
 
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col gap-2.5">
                     <h4 class="text-xs font-bold text-[#191c1d] pb-2 border-b border-slate-100">Ringkasan Belanja</h4>
                     <div class="flex items-center justify-between text-xs text-[#58413b]">
-                        <span>Total Harga (<span x-text="itemCount === 1 ? qty : itemCount"></span> item)</span>
-                        <span class="font-bold text-[#191c1d]" x-text="formatRupiah(subtotal)">Rp{{ number_format($initialSubtotal, 0, ',', '.') }}</span>
+                        <span>Subtotal ({{ $summary['total_qty'] ?? count($cartItems) }} barang)</span>
+                        <span class="font-bold text-[#191c1d]">Rp{{ number_format($initialSubtotal, 0, ',', '.') }}</span>
                     </div>
-                    <div x-show="voucherApplied" class="flex items-center justify-between text-xs text-[#047857] font-bold">
-                        <span>Potongan Kupon</span><span>-Rp10.000</span>
+                    @if($appliedDiscount > 0)
+                    <div class="flex items-center justify-between text-xs text-[#047857] font-bold">
+                        <span>Potongan Kupon ({{ $couponCode }})</span><span>-Rp{{ number_format($appliedDiscount, 0, ',', '.') }}</span>
                     </div>
+                    @endif
                     <hr class="border-slate-100">
                     <div class="flex items-center justify-between text-sm font-black text-[#191c1d]">
                         <span>Total Belanja</span>
-                        <span class="text-base text-[#f26b45]" x-text="formatRupiah(total)">Rp{{ number_format($initialSubtotal, 0, ',', '.') }}</span>
+                        <span class="text-base text-[#f26b45]">Rp{{ number_format($finalTotal, 0, ',', '.') }}</span>
                     </div>
                     <div class="hidden md:flex flex-col gap-2 mt-2 pt-2 border-t border-slate-100">
-                        <a href="{{ route('checkout.address') }}"
-                           class="w-full h-11 bg-[#f26b45] hover:bg-[#e0552f] text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-                            <span>Lanjut ke Alamat Pengiriman</span>
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
-                        </a>
+                        @if($stockBlocked ?? false)
+                            <button type="button" disabled
+                                    class="w-full h-11 bg-slate-300 text-slate-500 font-bold text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2">
+                                <span>Perbaiki Jumlah Stok Dulu</span>
+                            </button>
+                        @else
+                            <a href="{{ route('checkout.address') }}"
+                               class="w-full h-11 bg-[#f26b45] hover:bg-[#e0552f] text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
+                                <span>Lanjut ke Alamat Pengiriman</span>
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -175,11 +209,13 @@
 
     @section('bottom-bar')
         <div class="block md:hidden">
-            <x-sticky-dock total="Rp{{ number_format($initialSubtotal, 0, ',', '.') }}"
+            <x-sticky-dock total="Rp{{ number_format($finalTotal, 0, ',', '.') }}"
                            originalTotal=""
                            discountBadge="{{ count($cartItems) }} Barang Terpilih"
                            btnText="Lanjut Pembelian"
-                           :btnHref="route('checkout.address')" />
+                           :btnHref="route('checkout.address')"
+                           :disabled="$stockBlocked ?? false"
+                           disabledText="Perbaiki Jumlah Stok" />
         </div>
     @endsection
 </x-layouts.app>

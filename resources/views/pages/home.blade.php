@@ -3,7 +3,7 @@
     <!-- Brand Header -->
     <x-navbar variant="brand" />
 
-    <div class="flex-1 flex flex-col gap-5 px-4 pt-4 pb-24">
+    <div class="flex-1 flex flex-col gap-5 px-4 pt-4 pb-5">
 
         <!-- Hero Section Personalization (Figma 102:1912) -->
         <div class="relative overflow-hidden rounded-2xl p-5 bg-gradient-to-br from-[#f8f9fa] via-orange-50/40 to-slate-100 border border-slate-200/80 shadow-sm">

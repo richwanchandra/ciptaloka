@@ -6,13 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\DeviceModel;
 use App\Models\Product;
+use App\Services\StockService;
 use App\Services\StudioConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class DeviceModelController extends Controller
 {
-    public function __construct(private StudioConfigService $configService) {}
+    public function __construct(
+        private StudioConfigService $configService,
+        private StockService $stockService,
+    ) {}
 
     public function index(Request $request)
     {
@@ -42,6 +46,8 @@ class DeviceModelController extends Controller
             'brand' => 'required|string|max:60',
             'model_name' => 'required|string|max:120',
             'additional_price' => 'nullable|integer|min:0',
+            'stock' => 'required|integer|min:0|max:1000000',
+            'low_stock_threshold' => 'nullable|integer|min:0|max:1000000',
             'camera_mask' => 'nullable|image|mimes:png,webp|max:2048',
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'exists:products,id',
@@ -56,12 +62,16 @@ class DeviceModelController extends Controller
             $slug .= '-' . Str::random(4);
         }
 
+        $initialStock = (int) $data['stock'];
+
         $device = DeviceModel::create([
             'brand' => $data['brand'],
             'model_name' => $data['model_name'],
             'slug' => $slug,
             'camera_mask_path' => $maskPath,
             'additional_price' => $data['additional_price'] ?? 0,
+            'stock' => 0,
+            'low_stock_threshold' => $data['low_stock_threshold'] ?? 5,
             'is_active' => true,
         ]);
 
@@ -69,7 +79,25 @@ class DeviceModelController extends Controller
             $device->products()->sync($data['product_ids']);
         }
 
-        ActivityLog::log('created', 'DeviceModel', $device->id, [], $device->toArray());
+        if ($initialStock > 0) {
+            $contextProduct = ! empty($data['product_ids'])
+                ? Product::find($data['product_ids'][0])
+                : null;
+
+            $this->stockService->adjustStock(
+                $contextProduct,
+                'device',
+                $device->id,
+                'set',
+                $initialStock,
+                'Stok awal tipe perangkat saat dibuat.',
+                auth()->id(),
+                'in',
+                'stock_initial',
+            );
+        }
+
+        ActivityLog::log('created', 'DeviceModel', $device->id, [], array_merge($device->toArray(), ['stock' => $initialStock]));
         $this->configService->flushAllProducts();
 
         return back()->with('success', "Tipe perangkat \"{$device->brand} {$device->model_name}\" ditambahkan.");

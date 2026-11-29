@@ -20,6 +20,9 @@ class Product extends Model
         'description',
         'base_price',
         'min_order',
+        'stock',
+        'low_stock_threshold',
+        'track_stock',
         'rating',
         'reviews_count',
         'image_url',
@@ -38,6 +41,9 @@ class Product extends Model
     protected $casts = [
         'base_price' => 'integer',
         'min_order' => 'integer',
+        'stock' => 'integer',
+        'low_stock_threshold' => 'integer',
+        'track_stock' => 'boolean',
         'rating' => 'float',
         'reviews_count' => 'integer',
         'is_featured' => 'boolean',
@@ -74,6 +80,11 @@ class Product extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class)->latest('id');
     }
 
     public function getImageSrcAttribute(): ?string

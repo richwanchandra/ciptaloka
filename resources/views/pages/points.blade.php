@@ -36,6 +36,21 @@
             </div>
         </div>
 
+        @if(isset($redemptions) && $redemptions->isNotEmpty())
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5 text-xs">
+            <h3 class="text-sm font-bold text-[#191c1d]">Riwayat Pemakaian Poin</h3>
+            @foreach($redemptions as $ord)
+            <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+                <div>
+                    <div class="font-mono font-bold text-[#191c1d]">#{{ $ord->order_number }}</div>
+                    <div class="text-[11px] text-slate-400">{{ $ord->created_at->format('d M Y') }}</div>
+                </div>
+                <span class="font-bold text-red-500">−{{ number_format($ord->points_redeemed, 0, ',', '.') }} Poin</span>
+            </div>
+            @endforeach
+        </div>
+        @endif
+
         <!-- Action Button -->
         <a href="{{ route('checkout.payment') }}" 
            class="h-12 bg-[#f26b45] hover:bg-orange-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-orange-500/25 transition-all">

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Product;
 use Database\Seeders\CatalogImageBase64Seeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\ProductColorVariantsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use App\Models\ProductVariant;
@@ -33,6 +34,29 @@ class ProductColorSelectionTest extends TestCase
                 ->assertSee('data-preview="' . $previewType . '"', false)
                 ->assertSee(':fill="colorHex"', false)
                 ->assertSee('Pilih Warna Produk:', false);
+        }
+    }
+
+    public function test_all_products_have_multiple_seeded_color_choices(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        foreach (ProductColorVariantsSeeder::PALETTES as $slug => $palette) {
+            $product = Product::where('slug', $slug)->firstOrFail();
+
+            $this->assertSame(
+                count($palette['colors']),
+                $product->variants->unique('color_name')->count(),
+                "Jumlah warna untuk {$slug} tidak sesuai.",
+            );
+
+            $response = $this->get(route('products.show', ['slug' => $slug]))
+                ->assertOk()
+                ->assertSee('Pilih Warna Produk:');
+
+            foreach ($palette['colors'] as [$colorName, $colorHex]) {
+                $response->assertSee($colorName)->assertSee($colorHex);
+            }
         }
     }
 

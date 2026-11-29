@@ -3,7 +3,7 @@
     <!-- Top Navigation Bar -->
     <x-navbar variant="subpage" title="Katalog Produk" :backUrl="route('home')" />
 
-    <div class="px-4 py-3 flex-1 flex flex-col gap-4 pb-24"
+    <div class="px-4 py-3 flex-1 flex flex-col gap-4 pb-7"
          x-data="{
              selectedTab: '{{ $selectedCategory }}',
              searchQuery: '{{ $search }}',
@@ -60,6 +60,13 @@
                             <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-white/90 backdrop-blur text-[9px] font-bold text-slate-700 shadow-xs">
                                 Min {{ $item['min_order'] }}
                             </span>
+                            @php $stock = $item['stock'] ?? null; @endphp
+                            @if($stock && $stock['tracked'])
+                                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md text-[9px] font-bold shadow-xs
+                                    {{ $stock['status'] === 'out' ? 'bg-red-600 text-white' : ($stock['status'] === 'low' ? 'bg-amber-400 text-amber-950' : 'bg-emerald-600 text-white') }}">
+                                    {{ $stock['status'] === 'out' ? 'Stok Habis' : $stock['label'] }}
+                                </span>
+                            @endif
                         </div>
                         <h3 class="text-xs font-bold text-[#191c1d] line-clamp-2 leading-snug">
                             {{ $item['name'] }}
@@ -72,9 +79,10 @@
 
                     <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-extrabold text-[#f26b45]">{{ $item['price'] }}</span>
-                        <a href="{{ route('products.show', ['slug' => $item['slug']]) }}" 
-                           class="px-2.5 py-1 rounded-lg bg-[#f26b45] hover:bg-orange-600 text-white text-[11px] font-bold shadow-xs">
-                            Kustom
+                        <a href="{{ route('products.show', ['slug' => $item['slug']]) }}"
+                           class="px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-xs
+                               {{ ($item['stock']['in_stock'] ?? true) ? 'bg-[#f26b45] hover:bg-orange-600 text-white' : 'bg-slate-200 text-slate-500 hover:bg-slate-300' }}">
+                            {{ ($item['stock']['in_stock'] ?? true) ? 'Kustom' : 'Lihat' }}
                         </a>
                     </div>
                 </div>

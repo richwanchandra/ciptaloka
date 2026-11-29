@@ -9,6 +9,8 @@ use App\Models\Product;
 use App\Models\ProductPrintSide;
 use App\Models\ProductVariant;
 use App\Models\StudioAsset;
+use App\Exceptions\InsufficientStockException;
+use App\Services\StockService;
 use App\Services\StudioConfigService;
 use App\Services\StudioDesignStorageService;
 use Illuminate\Http\Request;
@@ -20,7 +22,8 @@ class StudioController extends Controller
 {
     public function __construct(
         private StudioConfigService $configService,
-        private StudioDesignStorageService $storageService
+        private StudioDesignStorageService $storageService,
+        private StockService $stockService,
     ) {}
 
     /**
@@ -72,16 +75,20 @@ class StudioController extends Controller
             'deviceModels' => $deviceModels,
             'selectedDeviceId' => $selectedDeviceId,
             'assetCategories' => $assetCategories,
-            'safeArea' => [
+            'safeArea' => array_merge([
                 'classes' => '',
                 'label' => $activePrintSide['label'],
                 'detail' => $activePrintSide['description'] ?? '',
                 'side' => $activePrintSide['label'],
-            ],
+            ], $this->safeAreaMeta($config['mockup_type'])),
             'selectedVariant' => $selectedVariant,
             'selectedColor' => $selectedVariant?->color_name ?? ($colors[0]['name'] ?? 'Putih'),
             'selectedSize' => $selectedVariant?->size ?? $selectedSize,
             'selectedColorHex' => $selectedVariant?->color_hex ?? ($colors[0]['hex'] ?? '#FFFFFF'),
+            'variantStocks' => $config['variants'],
+            'stockTracked' => (bool) $productRecord->track_stock,
+            'productStock' => (int) $productRecord->stock,
+            'productLowStockThreshold' => (int) $productRecord->low_stock_threshold,
         ]);
     }
 
@@ -124,11 +131,11 @@ class StudioController extends Controller
             'previewType' => $config['mockup_type'],
             'colors' => $colors,
             'printSide' => $activePrintSide,
-            'safeArea' => [
+            'safeArea' => array_merge([
                 'classes' => '',
                 'label' => $activePrintSide['label'],
                 'side' => $activePrintSide['label'],
-            ],
+            ], $this->safeAreaMeta($config['mockup_type'])),
             'design' => $design,
             'selectedVariant' => $selectedVariant,
             'selectedColor' => $selectedColor,
@@ -180,6 +187,12 @@ class StudioController extends Controller
         $variant = null;
         if (! empty($validated['variant_id'])) {
             $variant = ProductVariant::whereKey($validated['variant_id'])->where('product_id', $product->id)->first();
+
+            if (! $variant) {
+                throw ValidationException::withMessages([
+                    'variant_id' => 'Varian yang dipilih tidak tersedia untuk produk ini.',
+                ]);
+            }
         }
         if (! $variant && ! empty($validated['selected_color'])) {
             $variant = $product->variants
@@ -199,6 +212,15 @@ class StudioController extends Controller
             }
         } elseif (! empty($validated['device_model_id'])) {
             $deviceModel = DeviceModel::where('is_active', true)->find($validated['device_model_id']);
+        }
+
+        // Cek stok sebelum file desain disimpan agar tidak ada upload yatim saat stok habis.
+        try {
+            $this->stockService->assertAvailable($product, $variant, $deviceModel, 1);
+        } catch (InsufficientStockException $e) {
+            throw ValidationException::withMessages([
+                'variant_id' => $e->getMessage(),
+            ]);
         }
 
         $config = $this->configService->getProductConfig($product->slug);
@@ -329,6 +351,25 @@ class StudioController extends Controller
             'product' => $product->slug,
             'design' => $design->id,
         ]);
+    }
+
+    /**
+     * Label area cetak yang stabil untuk kebutuhan QA/automation (data attributes).
+     *
+     * @return array{data_label: string, data_side: string}
+     */
+    private function safeAreaMeta(string $previewType): array
+    {
+        [$label, $side] = match ($previewType) {
+            'mug' => ['Area Cetak Muka', 'Muka Mug'],
+            'tote' => ['Area Cetak Tas', 'Sisi Depan Tas'],
+            'hoodie' => ['Area Cetak Torso', 'Sisi Depan'],
+            'phone-case' => ['Area Cetak Belakang', 'Panel Belakang'],
+            'tumbler' => ['Area Cetak Badan', 'Badan Utama'],
+            default => ['Area Cetak A3', 'Sisi Depan'],
+        };
+
+        return ['data_label' => $label, 'data_side' => $side];
     }
 
     private function resolveCart(Request $request): Cart

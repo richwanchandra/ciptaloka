@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 560" width="800" height="896" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>Mockup Kaos</title>
+  <defs>
+    <!-- Fabric noise texture -->
+    <filter id="fabric" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65 0.65" numOctaves="4" seed="2" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+      <feBlend in="SourceGraphic" in2="grayNoise" mode="soft-light" result="textured"/>
+    </filter>
+    <!-- Drop shadow -->
+    <filter id="shadow" x="-10%" y="-5%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+    <!-- Left-to-right 3D shading: dark left edge, bright highlight center-left, dark right -->
+    <linearGradient id="shadeH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#000000" stop-opacity="0.26"/>
+      <stop offset="12%"  stop-color="#000000" stop-opacity="0.08"/>
+      <stop offset="30%"  stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="52%"  stop-color="#000000" stop-opacity="0.00"/>
+      <stop offset="78%"  stop-color="#000000" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.30"/>
+    </linearGradient>
+    <!-- Top-to-bottom body shading -->
+    <linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="40%"  stop-color="#000000" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+    </linearGradient>
+    <!-- Sleeve crease gradients -->
+    <linearGradient id="sleeveL" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#000000" stop-opacity="0.18"/>
+      <stop offset="50%"  stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="sleeveR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#000000" stop-opacity="0.18"/>
+      <stop offset="50%"  stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Drop shadow layer -->
+  <g filter="url(#shadow)">
+    <!-- Main shirt body -->
+    <path fill="#191C1D"
+          d="M177 68
+             C163 72 128 78 72 118
+             L44 162 L46 192 L102 160 L102 468
+             Q102 482 118 482 L382 482
+             Q398 482 398 468 L398 160 L454 192 L456 162 L428 118
+             C372 78 337 72 323 68
+             C313 110 282 128 250 128
+             C218 128 187 110 177 68 Z"/>
+  </g>
+
+  <!-- Fabric texture overlay (multiply blend) -->
+  <path fill="#888888" fill-opacity="0.04" filter="url(#fabric)"
+        d="M177 68 C163 72 128 78 72 118 L44 162 L46 192 L102 160 L102 468 Q102 482 118 482 L382 482 Q398 482 398 468 L398 160 L454 192 L456 162 L428 118 C372 78 337 72 323 68 C313 110 282 128 250 128 C218 128 187 110 177 68 Z"/>
+
+  <!-- Horizontal shading (3D form) -->
+  <path fill="url(#shadeH)"
+        d="M177 68 C163 72 128 78 72 118 L44 162 L46 192 L102 160 L102 468 Q102 482 118 482 L382 482 Q398 482 398 468 L398 160 L454 192 L456 162 L428 118 C372 78 337 72 323 68 C313 110 282 128 250 128 C218 128 187 110 177 68 Z"/>
+
+  <!-- Vertical shading -->
+  <path fill="url(#shadeV)"
+        d="M177 68 C163 72 128 78 72 118 L44 162 L46 192 L102 160 L102 468 Q102 482 118 482 L382 482 Q398 482 398 468 L398 160 L454 192 L456 162 L428 118 C372 78 337 72 323 68 C313 110 282 128 250 128 C218 128 187 110 177 68 Z"/>
+
+  <!-- Left sleeve crease shading -->
+  <path fill="url(#sleeveL)" opacity="0.7"
+        d="M177 68 L128 78 L72 118 L44 162 L46 192 L102 160 L102 200 L180 160 L177 68 Z"/>
+
+  <!-- Right sleeve crease shading -->
+  <path fill="url(#sleeveR)" opacity="0.7"
+        d="M323 68 L372 78 L428 118 L456 162 L454 192 L398 160 L398 200 L320 160 L323 68 Z"/>
+
+  <!-- Collar — rib-knit U-neck -->
+  <path fill="#191C1D" stroke="#00000030" stroke-width="1.5"
+        d="M177 68 C187 110 218 128 250 128 C282 128 313 110 323 68
+           C313 72 302 82 290 88 C276 96 262 100 250 100
+           C238 100 224 96 210 88 C198 82 187 72 177 68 Z"/>
+  <!-- Collar inner edge highlight -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"
+        d="M182 72 C192 106 220 122 250 122 C280 122 308 106 318 72"/>
+  <!-- Collar shadow -->
+  <path fill="#000000" fill-opacity="0.08"
+        d="M177 68 C187 100 220 118 250 118 C280 118 313 100 323 68
+           C315 76 304 86 290 92 C275 100 263 104 250 104
+           C237 104 225 100 210 92 C196 86 185 76 177 68 Z"/>
+
+  <!-- Center seam (front placket ghost line) -->
+  <line x1="250" y1="128" x2="250" y2="440" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="4,8"/>
+
+  <!-- Hem bottom stitch -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"
+        d="M110 472 L390 472"/>
+  <path fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="1"
+        d="M110 476 L390 476"/>
+
+  <!-- Left sleeve bottom hem -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.20" stroke-width="1.5"
+        d="M46 185 L100 162"/>
+
+  <!-- Right sleeve bottom hem -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.20" stroke-width="1.5"
+        d="M400 162 L454 185"/>
+
+  <!-- Side seam left subtle line -->
+  <line x1="102" y1="165" x2="102" y2="470" stroke="#000000" stroke-opacity="0.09" stroke-width="1.5"/>
+  <!-- Side seam right -->
+  <line x1="398" y1="165" x2="398" y2="470" stroke="#000000" stroke-opacity="0.09" stroke-width="1.5"/>
+
+  <!-- Shoulder highlight arc -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3"
+        d="M180 72 C190 108 220 124 250 124 C280 124 310 108 320 72"/>
+</svg>

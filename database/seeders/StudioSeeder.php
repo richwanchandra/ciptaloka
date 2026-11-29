@@ -113,6 +113,8 @@ class StudioSeeder extends Seeder
                     'brand' => $brand,
                     'model_name' => $modelName,
                     'additional_price' => $extraPrice,
+                    'stock' => 100,
+                    'low_stock_threshold' => 10,
                     'is_active' => true,
                 ]
             );

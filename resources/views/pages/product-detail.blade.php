@@ -6,19 +6,72 @@
     <div class="px-4 py-3 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-8"
          x-data="{
              selectedColor: {{ Js::from($product['colors'][0]['name'] ?? 'Putih') }},
-             selectedSize: 'L',
+             selectedSize: {{ Js::from($product['sizes'][2] ?? ($product['sizes'][0] ?? 'One Size')) }},
              selectedSide: 'depan',
              qty: 1,
              showSizeChartModal: false,
              colors: {{ Js::from($product['colors']) }},
+             variants: {{ Js::from($product['variants']) }},
              previewType: {{ Js::from($product['preview_type']) }},
+             trackStock: {{ Js::from($product['track_stock']) }},
+             productStock: {{ Js::from($product['product_stock']) }},
+             lowStockThreshold: {{ Js::from($product['low_stock_threshold']) }},
+             requiresDeviceModel: {{ Js::from($product['requires_device_model']) }},
+             deviceStock: {{ Js::from($product['device_stock']) }},
              get activeSwatch() { return this.colors.find(c => c.name === this.selectedColor) || this.colors[0] || {}; },
-             get studioUrl() { return `{{ route('studio', ['product' => $product['slug']]) }}?color=${encodeURIComponent(this.selectedColor)}&size=${encodeURIComponent(this.selectedSize)}`; },
+             get studioUrl() { if (this.isOutOfStock) return '#'; return `{{ route('studio', ['product' => $product['slug']]) }}?color=${encodeURIComponent(this.selectedColor)}&size=${encodeURIComponent(this.selectedSize)}`; },
              get colorHex() { return this.activeSwatch.hex || '#ffffff'; },
              get colorImage() { return this.activeSwatch.image || null; },
              get isLight() { const h = this.colorHex.replace('#',''); const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16); return (r*0.299+g*0.587+b*0.114) > 186; },
+             get selectedVariant() {
+                 if (!this.variants.length) return null;
+                 return this.variants.find(v => v.color === this.selectedColor && v.size === this.selectedSize)
+                     || this.variants.find(v => v.color === this.selectedColor)
+                     || null;
+             },
+             get availableStock() {
+                 if (!this.trackStock) return null;
+                 const base = !this.variants.length ? this.productStock : (this.selectedVariant ? this.selectedVariant.stock : 0);
+                 return this.requiresDeviceModel ? Math.min(base, this.deviceStock) : base;
+             },
+             get isOutOfStock() { return this.trackStock && this.availableStock !== null && this.availableStock <= 0; },
+             get isLowStock() { return this.trackStock && this.availableStock !== null && this.availableStock > 0 && this.availableStock <= this.lowStockThreshold; },
+             get stockLabel() {
+                 if (!this.trackStock) return 'Stok Tersedia';
+                 if (this.availableStock === null) return 'Stok Tersedia';
+                 return this.availableStock <= 0 ? 'Stok Habis' : (this.isLowStock ? `Tersisa ${this.availableStock} pcs` : 'Stok Tersedia');
+             },
+             get stockBadgeClass() {
+                 return this.isOutOfStock ? 'bg-red-100 text-red-700' : (this.isLowStock ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
+             },
+             isColorOut(name) {
+                 if (!this.trackStock || !this.variants.length) return false;
+                 return !this.variants.some(v => v.color === name && v.stock > 0);
+             },
+             isSizeOut(size) {
+                 if (!this.trackStock || !this.variants.length) return false;
+                 const match = this.variants.find(v => v.color === this.selectedColor && v.size === size);
+                 return !match || match.stock <= 0;
+             },
+             selectColor(name) {
+                 this.selectedColor = name;
+                 if (this.variants.length && this.isSizeOut(this.selectedSize)) {
+                     const alternative = this.variants.find(v => v.color === name && v.stock > 0);
+                     if (alternative) this.selectedSize = alternative.size;
+                 }
+             },
+             initSelection() {
+                 if (this.stockTracked && this.variants.length && this.isOutOfStock) {
+                     const alternative = this.variants.find(v => v.color === this.selectedColor && v.stock > 0)
+                         || this.variants.find(v => v.stock > 0);
+                     if (alternative) {
+                         this.selectedColor = alternative.color;
+                         this.selectedSize = alternative.size;
+                     }
+                 }
+             },
          }"
-         x-init="window.productStudioUrl = () => $data.studioUrl">
+         x-init="window.productStudioUrl = () => $data.studioUrl; initSelection()">
 
         <!-- Breadcrumb Navigation (Figma 102:2055) -->
         <div class="flex items-center gap-1.5 text-xs text-[#58413b] mb-3">
@@ -40,8 +93,8 @@
                     <!-- Mockup T-Shirt Realistic Graphic -->
                     <div class="w-full h-full relative flex items-center justify-center" data-preview-type="{{ $product['preview_type'] }}">
                         <!-- Existing shirt preview and fallback -->
-                        <template x-if="previewType === 'shirt' && colorImage">
-                            <img :src="colorImage" :alt="'Kaos ' + selectedColor"
+                        <template x-if="colorImage">
+                            <img :src="colorImage" :alt="'Mockup ' + selectedColor"
                                  class="w-full h-full object-contain rounded-xl">
                         </template>
                         <svg x-show="previewType === 'shirt' && !colorImage" data-preview="shirt" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
@@ -64,7 +117,7 @@
                         </svg>
 
                         <!-- Ceramic mug -->
-                        <svg x-show="previewType === 'mug'" data-preview="mug" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                        <svg x-show="previewType === 'mug' && !colorImage" data-preview="mug" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="mugShade" x1="0" y1="0" x2="1" y2="0">
                                     <stop offset="0%" stop-color="#000" stop-opacity="0.14"/>
@@ -84,7 +137,7 @@
                         </svg>
 
                         <!-- Canvas tote bag -->
-                        <svg x-show="previewType === 'tote'" data-preview="tote" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                        <svg x-show="previewType === 'tote' && !colorImage" data-preview="tote" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="toteShade" x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%" stop-color="#fff" stop-opacity=".22"/>
@@ -100,7 +153,7 @@
                         </svg>
 
                         <!-- Hooded sweatshirt -->
-                        <svg x-show="previewType === 'hoodie'" data-preview="hoodie" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                        <svg x-show="previewType === 'hoodie' && !colorImage" data-preview="hoodie" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="hoodieShade" x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%" stop-color="#fff" stop-opacity=".12"/>
@@ -118,7 +171,7 @@
                         </svg>
 
                         <!-- Rounded phone case -->
-                        <svg x-show="previewType === 'phone-case'" data-preview="phone-case" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                        <svg x-show="previewType === 'phone-case' && !colorImage" data-preview="phone-case" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="caseShade" x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%" stop-color="#fff" stop-opacity=".20"/>
@@ -136,7 +189,7 @@
                         </svg>
 
                         <!-- Vacuum tumbler -->
-                        <svg x-show="previewType === 'tumbler'" data-preview="tumbler" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                        <svg x-show="previewType === 'tumbler' && !colorImage" data-preview="tumbler" viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="tumblerShade" x1="0" y1="0" x2="1" y2="0">
                                     <stop offset="0%" stop-color="#000" stop-opacity=".18"/>
@@ -255,15 +308,27 @@
                         {{ $product['name'] }}
                     </h1>
 
-                    <div class="flex items-baseline gap-2">
+                    <div class="flex items-baseline gap-2 flex-wrap">
                         <span class="text-[10px] font-bold text-[#8c716a] uppercase tracking-wider">Mulai</span>
                         <span class="text-2xl font-black text-[#f26b45]">{{ $product['price'] }}</span>
                         <span class="text-xs text-slate-400">/ pcs (Satuan)</span>
+                        <span class="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                              :class="stockBadgeClass">
+                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                            <span x-text="stockLabel"></span>
+                        </span>
                     </div>
 
                     <p class="text-xs text-[#58413b] leading-relaxed">
                         {{ $product['description'] }}
                     </p>
+
+                    <div x-show="isOutOfStock" x-cloak class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+                        Varian ini sedang habis. Pilih warna/ukuran lain atau kembali ke katalog.
+                    </div>
+                    <div x-show="!isOutOfStock && isLowStock" x-cloak class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
+                        Stok terbatas — <span x-text="availableStock"></span> pcs tersisa untuk pilihan ini.
+                    </div>
 
                     <!-- Production ETD Banner (Figma 102:2075) -->
                     <div class="bg-[#f3f4f5] rounded-xl p-3 flex items-center gap-3 mt-1">
@@ -289,11 +354,16 @@
                     <div class="flex items-center gap-2.5">
                         <template x-for="c in colors" :key="c.name">
                             <button type="button"
-                                    @click="selectedColor = c.name"
-                                    :title="c.name"
-                                    class="w-8 h-8 rounded-full border-2 transition-all flex items-center justify-center shadow-xs"
+                                    @click="selectColor(c.name)"
+                                    :title="isColorOut(c.name) ? c.name + ' — stok habis' : c.name"
+                                    :disabled="isColorOut(c.name)"
+                                    class="w-8 h-8 rounded-full border-2 transition-all flex items-center justify-center shadow-xs relative"
                                     :style="'background-color:' + c.hex"
-                                    :class="selectedColor === c.name ? 'border-[#f26b45] ring-2 ring-[#f26b45]/30' : 'border-slate-300'">
+                                    :class="[
+                                        selectedColor === c.name ? 'border-[#f26b45] ring-2 ring-[#f26b45]/30' : 'border-slate-300',
+                                        isColorOut(c.name) ? 'opacity-35 cursor-not-allowed' : ''
+                                    ]">
+                                <span x-show="isColorOut(c.name)" class="absolute inset-0 flex items-center justify-center text-[9px] font-black text-red-600">✕</span>
                             </button>
                         </template>
                     </div>
@@ -315,10 +385,14 @@
                     </div>
 
                     <div class="grid grid-cols-5 gap-2">
-                        @foreach (['S', 'M', 'L', 'XL', 'XXL'] as $size)
+                        @foreach ($product['sizes'] as $size)
                             <button type="button"
                                     @click="selectedSize = '{{ $size }}'"
-                                    :class="selectedSize === '{{ $size }}' ? 'border-[#f26b45] bg-[#fff6f3] text-[#f26b45] font-black' : 'border-slate-200 text-slate-700 bg-white'"
+                                    :disabled="isSizeOut('{{ $size }}')"
+                                    :class="[
+                                        selectedSize === '{{ $size }}' ? 'border-[#f26b45] bg-[#fff6f3] text-[#f26b45] font-black' : 'border-slate-200 text-slate-700 bg-white',
+                                        isSizeOut('{{ $size }}') ? 'opacity-35 line-through cursor-not-allowed' : ''
+                                    ]"
                                     class="py-2 text-center rounded-xl border text-xs font-bold transition-all shadow-2xs">
                                 {{ $size }}
                             </button>
@@ -328,12 +402,14 @@
 
                 <!-- Tablet Inline Action Box -->
                 <div class="hidden md:flex flex-col gap-2 mt-1">
-                    <a :href="`{{ route('studio', ['product' => $product['slug']]) }}?color=${encodeURIComponent(selectedColor)}&size=${encodeURIComponent(selectedSize)}`"
-                       class="h-12 bg-[#f26b45] hover:bg-[#e0552f] active:bg-[#c94520] text-white font-bold text-sm rounded-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition-all">
+                    <a :href="studioUrl"
+                       @click="if (isOutOfStock) { $event.preventDefault(); }"
+                       :class="isOutOfStock ? 'bg-slate-300 cursor-not-allowed shadow-none' : 'bg-[#f26b45] hover:bg-[#e0552f] active:bg-[#c94520] shadow-lg shadow-orange-500/25'"
+                       class="h-12 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition-all">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
-                        <span>Mulai Desain Sekarang</span>
+                        <span x-text="isOutOfStock ? 'Stok Habis — Pilih Varian Lain' : 'Mulai Desain Sekarang'"></span>
                     </a>
                 </div>
 

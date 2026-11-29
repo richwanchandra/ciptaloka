@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 540" width="800" height="864" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>Mockup Tumbler</title>
+  <defs>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.26"/>
+    </filter>
+    <linearGradient id="cylH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.36"/>
+      <stop offset="12%"  stop-color="#fff" stop-opacity="0.26"/>
+      <stop offset="28%"  stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="62%"  stop-color="#000" stop-opacity="0.00"/>
+      <stop offset="84%"  stop-color="#000" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="cylV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="lidGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.26"/>
+      <stop offset="30%"  stop-color="#fff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floor shadow -->
+  <ellipse cx="250" cy="488" rx="122" ry="14" fill="#000000" fill-opacity="0.10"/>
+
+  <g filter="url(#shadow)">
+    <!-- Body: tapered cylinder -->
+    <path fill="#1E3A8A"
+          d="M160 108 Q250 90 340 108 L326 428 Q320 462 250 464 Q180 462 174 428 Z"/>
+  </g>
+
+  <!-- Body shading -->
+  <path fill="url(#cylH)"
+        d="M160 108 Q250 90 340 108 L326 428 Q320 462 250 464 Q180 462 174 428 Z"/>
+  <path fill="url(#cylV)"
+        d="M160 108 Q250 90 340 108 L326 428 Q320 462 250 464 Q180 462 174 428 Z"/>
+
+  <!-- Top ellipse (open top of body) -->
+  <ellipse cx="250" cy="108" rx="90" ry="20" fill="#1E3A8A" stroke="#00000030" stroke-width="2"/>
+  <ellipse cx="250" cy="108" rx="90" ry="20" fill="url(#lidGrad)"/>
+  <!-- Inner rim shadow -->
+  <ellipse cx="250" cy="106" rx="74" ry="12" fill="#000000" fill-opacity="0.22"/>
+
+  <!-- Lid (separate piece) -->
+  <ellipse cx="250" cy="84" rx="82" ry="18" fill="#2d3748"/>
+  <path fill="url(#lidGrad)" opacity="0.5"
+        d="M168 84 Q250 66 332 84 Q332 102 250 102 Q168 102 168 84 Z"/>
+  <ellipse cx="250" cy="84" rx="82" ry="18" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <!-- Lid top cap -->
+  <rect x="186" y="50" width="128" height="38" rx="14" fill="#374151"/>
+  <rect x="190" y="38" width="120" height="28" rx="10" fill="#1f2937"/>
+  <path fill="url(#lidGrad)" opacity="0.4"
+        d="M186 50 L314 50 Q322 50 322 64 L322 88 Q314 88 186 88 Q178 88 178 64 Q178 50 186 50 Z"/>
+  <!-- Lid highlight -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"
+        d="M192 55 L308 55"/>
+
+  <!-- Straw hole -->
+  <ellipse cx="250" cy="40" rx="8" ry="6" fill="#111827"/>
+  <ellipse cx="250" cy="40" rx="5" ry="3.5" fill="#000000" fill-opacity="0.80"/>
+
+  <!-- Bottom ring -->
+  <ellipse cx="250" cy="452" rx="76" ry="12" fill="#1E3A8A" stroke="#00000030" stroke-width="2"/>
+  <ellipse cx="250" cy="452" rx="76" ry="12" fill="#000000" fill-opacity="0.14"/>
+  <!-- Bottom label ring highlight -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"
+        d="M174 452 Q250 440 326 452"/>
+
+  <!-- Center vertical highlight (shiny metal look) -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="8" stroke-linecap="round"
+        d="M210 115 L202 440"/>
+</svg>

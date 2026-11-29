@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 580" width="800" height="928" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>Mockup Hoodie</title>
+  <defs>
+    <filter id="fabric" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.60 0.60" numOctaves="4" seed="5" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="g"/>
+      <feBlend in="SourceGraphic" in2="g" mode="soft-light"/>
+    </filter>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.24"/>
+    </filter>
+    <linearGradient id="hShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="14%"  stop-color="#000" stop-opacity="0.07"/>
+      <stop offset="32%"  stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="55%"  stop-color="#000" stop-opacity="0.00"/>
+      <stop offset="82%"  stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="vShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.10"/>
+      <stop offset="45%"  stop-color="#000" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.20"/>
+    </linearGradient>
+    <linearGradient id="hoodGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.14"/>
+      <stop offset="60%"  stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <!-- Body -->
+    <path fill="#4A7C59"
+          d="M176 110
+             C160 70 100 56 62 86
+             L46 110 L38 160 L52 196 L108 168 L108 480
+             Q108 494 124 494 L376 494
+             Q392 494 392 480 L392 168 L448 196 L462 160 L454 110 L438 86
+             C400 56 340 70 324 110
+             C316 148 288 162 250 162
+             C212 162 184 148 176 110 Z"/>
+  </g>
+
+  <!-- Fabric texture -->
+  <path fill="#777" fill-opacity="0.04" filter="url(#fabric)"
+        d="M176 110 C160 70 100 56 62 86 L46 110 L38 160 L52 196 L108 168 L108 480 Q108 494 124 494 L376 494 Q392 494 392 480 L392 168 L448 196 L462 160 L454 110 L438 86 C400 56 340 70 324 110 C316 148 288 162 250 162 C212 162 184 148 176 110 Z"/>
+
+  <!-- 3D form shading -->
+  <path fill="url(#hShade)"
+        d="M176 110 C160 70 100 56 62 86 L46 110 L38 160 L52 196 L108 168 L108 480 Q108 494 124 494 L376 494 Q392 494 392 480 L392 168 L448 196 L462 160 L454 110 L438 86 C400 56 340 70 324 110 C316 148 288 162 250 162 C212 162 184 148 176 110 Z"/>
+  <path fill="url(#vShade)"
+        d="M176 110 C160 70 100 56 62 86 L46 110 L38 160 L52 196 L108 168 L108 480 Q108 494 124 494 L376 494 Q392 494 392 480 L392 168 L448 196 L462 160 L454 110 L438 86 C400 56 340 70 324 110 C316 148 288 162 250 162 C212 162 184 148 176 110 Z"/>
+
+  <!-- Hood rim -->
+  <path fill="#4A7C59" stroke="#00000020" stroke-width="2"
+        d="M176 110 C184 148 212 162 250 162 C288 162 316 148 324 110
+           C310 60 290 44 250 44 C210 44 190 60 176 110 Z"/>
+  <path fill="url(#hoodGrad)"
+        d="M176 110 C184 148 212 162 250 162 C288 162 316 148 324 110
+           C310 60 290 44 250 44 C210 44 190 60 176 110 Z"/>
+  <!-- Hood inner shadow -->
+  <path fill="#000000" fill-opacity="0.14"
+        d="M190 115 C196 145 220 158 250 158 C280 158 304 145 310 115
+           C304 76 280 58 250 58 C220 58 196 76 190 115 Z"/>
+  <!-- Hood highlight -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="2.5"
+        d="M182 108 C190 142 218 156 250 156 C282 156 310 142 318 108"/>
+
+  <!-- Drawstring left -->
+  <line x1="228" y1="162" x2="208" y2="310" stroke="#000000" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <line x1="228" y1="162" x2="208" y2="310" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Drawstring tip left -->
+  <ellipse cx="206" cy="316" rx="5" ry="7" fill="#2a2a2a"/>
+  <!-- Drawstring right -->
+  <line x1="272" y1="162" x2="292" y2="310" stroke="#000000" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  <line x1="272" y1="162" x2="292" y2="310" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" stroke-linecap="round"/>
+  <ellipse cx="294" cy="316" rx="5" ry="7" fill="#2a2a2a"/>
+
+  <!-- Kangaroo pocket -->
+  <path fill="#000000" fill-opacity="0.07" stroke="#000000" stroke-opacity="0.10" stroke-width="1.5"
+        d="M168 348 Q250 338 332 348 L326 440 Q250 450 174 440 Z"/>
+  <!-- Pocket seam highlight -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"
+        d="M172 350 Q250 340 328 350"/>
+
+  <!-- Ribbed bottom hem -->
+  <path fill="#000000" fill-opacity="0.10" stroke="#000000" stroke-opacity="0.06" stroke-width="1"
+        d="M108 472 Q250 488 392 472 L392 494 Q250 510 108 494 Z"/>
+  <!-- Hem rib lines -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"
+        d="M110 478 Q250 494 390 478 M110 484 Q250 500 390 484 M110 490 Q250 506 390 490"/>
+
+  <!-- Left cuff -->
+  <path fill="#000000" fill-opacity="0.10"
+        d="M38 158 L52 196 L72 190 L60 148 Z"/>
+  <!-- Right cuff -->
+  <path fill="#000000" fill-opacity="0.10"
+        d="M462 158 L448 196 L428 190 L440 148 Z"/>
+
+  <!-- Side seams -->
+  <line x1="108" y1="172" x2="108" y2="480" stroke="#000000" stroke-opacity="0.09" stroke-width="1.5"/>
+  <line x1="392" y1="172" x2="392" y2="480" stroke="#000000" stroke-opacity="0.09" stroke-width="1.5"/>
+</svg>

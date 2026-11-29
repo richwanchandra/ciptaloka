@@ -137,6 +137,57 @@ $badge = fn($s) => match($s) {
                 @endforelse
             </div>
         </div>
+
+        {{-- Stock movements for this order --}}
+        @if($order->stockMovements->isNotEmpty())
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="font-semibold text-gray-700 text-sm">Mutasi Stok Pesanan</h2>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Audit trail pemotongan & pengembalian stok untuk pesanan ini.</p>
+                </div>
+                <a href="{{ route('admin.stock.movements', ['search' => $order->order_number]) }}"
+                   class="text-xs text-primary font-semibold hover:underline">Lihat semua →</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                    <thead>
+                        <tr class="border-b border-gray-100 text-left text-gray-500">
+                            <th class="py-2 pr-3">Waktu</th>
+                            <th class="py-2 pr-3">Target</th>
+                            <th class="py-2 pr-3">Tipe</th>
+                            <th class="py-2 pr-3 text-right">Qty</th>
+                            <th class="py-2 pr-3 text-center">Stok</th>
+                            <th class="py-2">Oleh</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @foreach($order->stockMovements as $movement)
+                            <tr>
+                                <td class="py-2 pr-3 text-gray-500 whitespace-nowrap">{{ $movement->created_at?->format('d M Y H:i') }}</td>
+                                <td class="py-2 pr-3 text-gray-700">{{ $movement->target_label }}</td>
+                                <td class="py-2 pr-3">
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold
+                                        {{ $movement->type === 'out' ? 'bg-red-100 text-red-700' : ($movement->type === 'return' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700') }}">
+                                        {{ $movement->type_label }}
+                                    </span>
+                                </td>
+                                <td class="py-2 pr-3 text-right font-bold {{ $movement->quantity < 0 ? 'text-red-600' : 'text-green-600' }}">
+                                    {{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}
+                                </td>
+                                <td class="py-2 pr-3 text-center text-gray-500">{{ $movement->stock_before }} → <strong class="text-gray-700">{{ $movement->stock_after }}</strong></td>
+                                <td class="py-2 text-gray-500">{{ $movement->user?->name ?? 'Sistem' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3 text-[11px] text-gray-400">
+                Stok dipotong: {{ $order->stock_deducted_at?->format('d M Y H:i') ?? '—' }} ·
+                Stok dikembalikan: {{ $order->stock_restored_at?->format('d M Y H:i') ?? '—' }}
+            </div>
+        </div>
+        @endif
     </div>
 
     {{-- Right: Customer & Update Status --}}
@@ -152,26 +203,107 @@ $badge = fn($s) => match($s) {
             </div>
         </div>
 
-        {{-- Payment Info --}}
+        {{-- Shipping Address Info (Explicit Order DB Columns) --}}
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-            <h2 class="font-semibold text-gray-700 text-sm mb-3">Pembayaran</h2>
-            <div class="space-y-2 text-sm">
-                <div><span class="text-gray-500">Metode:</span> <span class="ml-1 text-gray-700 uppercase font-medium">{{ $order->payment_method ?? '—' }}</span></div>
-                <div><span class="text-gray-500">Status:</span>
-                    <span class="ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $order->payment_status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
-                        {{ $order->payment_status ?? 'pending' }}
-                    </span>
-                </div>
-                @if($order->va_number)
-                <div><span class="text-gray-500">VA:</span> <span class="ml-1 font-mono text-gray-700">{{ $order->va_number }}</span></div>
+            <h2 class="font-semibold text-gray-700 text-sm mb-3">Alamat Pengiriman</h2>
+            <div class="space-y-1.5 text-sm">
+                <div class="font-semibold text-gray-800">{{ $order->shipping_recipient_name ?? $order->address?->recipient_name ?? $order->user->name ?? '—' }}</div>
+                <div class="text-xs text-gray-500">{{ $order->shipping_phone ?? $order->address?->phone ?? $order->user->phone ?? '—' }}</div>
+                <div class="text-xs text-gray-600 leading-relaxed">{{ $order->formatted_shipping_address ?: 'Belum ada alamat tersimpan' }}</div>
+                <div class="text-xs text-gray-500 pt-1">Kurir: <strong class="text-gray-700">{{ $order->courier }} ({{ $order->courier_service }})</strong></div>
+                @if($order->tracking_number)
+                    <div class="text-xs font-mono font-bold text-teal-700">Resi: {{ $order->tracking_number }}</div>
                 @endif
             </div>
         </div>
 
-        {{-- Update Status --}}
+        {{-- Payment & Verification Proof --}}
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="font-semibold text-gray-700 text-sm">Verifikasi Pembayaran</h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold
+                    {{ $order->payment_status === 'paid' ? 'bg-green-100 text-green-700' :
+                       ($order->payment_status === 'waiting_verification' ? 'bg-blue-100 text-blue-700' :
+                       ($order->payment_status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')) }}">
+                    {{ str_replace('_', ' ', $order->payment_status ?? 'pending') }}
+                </span>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+                <div><span class="text-gray-500">Metode:</span> <span class="ml-1 text-gray-700 uppercase font-medium">{{ $order->payment_method ?? '—' }}</span></div>
+                @if($order->va_number)
+                <div><span class="text-gray-500">VA:</span> <span class="ml-1 font-mono text-gray-700">{{ $order->va_number }}</span></div>
+                @endif
+                @if($order->payment_sender_name)
+                <div><span class="text-gray-500">Pengirim:</span> <span class="ml-1 text-gray-700 font-semibold">{{ $order->payment_sender_bank }} • a.n {{ $order->payment_sender_name }} (Rp{{ number_format((int)$order->payment_transfer_amount, 0, ',', '.') }})</span></div>
+                @endif
+                @if($order->payment_verified_at)
+                <div class="text-green-700">Diverifikasi oleh {{ $order->verifier?->name ?? 'Admin' }} ({{ $order->payment_verified_at->format('d M Y H:i') }})</div>
+                @endif
+            </div>
+
+            @if($order->payment_proof_url)
+                <div class="border border-gray-200 rounded-lg p-2 bg-gray-50">
+                    <div class="text-[11px] font-semibold text-gray-600 mb-1.5">Bukti Transfer Pelanggan:</div>
+                    <a href="{{ $order->payment_proof_url }}" target="_blank">
+                        <img src="{{ $order->payment_proof_url }}" alt="Bukti Transfer" class="max-h-56 w-full object-contain rounded">
+                    </a>
+                </div>
+            @else
+                <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                    Pelanggan belum mengunggah foto bukti pembayaran.
+                </div>
+            @endif
+
+            @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'staff']) && $order->payment_status !== 'paid')
+                <div class="space-y-2 pt-2 border-t border-gray-100">
+                    <form method="POST" action="{{ route('admin.orders.verify-payment', $order) }}">
+                        @csrf
+                        <input type="hidden" name="decision" value="approve">
+                        <button type="submit" class="w-full py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg">
+                            ✓ Verifikasi &amp; Setujui Pembayaran
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('admin.orders.verify-payment', $order) }}" class="space-y-1.5">
+                        @csrf
+                        <input type="hidden" name="decision" value="reject">
+                        <input type="text" name="rejection_reason" required placeholder="Alasan penolakan jika bukti tidak valid…"
+                               class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs">
+                        <button type="submit" class="w-full py-1.5 border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg">
+                            ✕ Tolak Bukti Pembayaran
+                        </button>
+                    </form>
+                </div>
+            @endif
+        </div>
+
+        {{-- Cancel & auto-restock --}}
+        @if(in_array(auth()->user()->role, ['super_admin', 'admin']) && ! $order->isClosed())
+        <div class="bg-white rounded-xl border border-red-100 shadow-sm p-5">
+            <h2 class="font-semibold text-gray-700 text-sm mb-1">Batalkan Pesanan</h2>
+            <p class="text-[11px] text-gray-400 mb-3">Pembatalan otomatis mengembalikan stok semua item dan mencatat mutasi <strong>return</strong>.</p>
+            <form method="POST" action="{{ route('admin.orders.updateStatus', $order) }}"
+                  onsubmit="return confirm('Batalkan pesanan ini dan kembalikan stok?')" class="space-y-2">
+                @csrf @method('PATCH')
+                <input type="hidden" name="status" value="cancelled">
+                <input type="text" name="notes" maxlength="500" placeholder="Alasan pembatalan (opsional)"
+                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs">
+                <button type="submit" class="w-full py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold rounded-lg">
+                    Batalkan &amp; Kembalikan Stok
+                </button>
+            </form>
+        </div>
+        @endif
+
+        {{-- Update Status & Shipping (Locked until Payment Verified!) --}}
         @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'staff']))
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-            <h2 class="font-semibold text-gray-700 text-sm mb-3">Perbarui Status</h2>
+            <h2 class="font-semibold text-gray-700 text-sm mb-3">Perbarui Status &amp; Pengiriman</h2>
+            @if($order->payment_status !== 'paid')
+                <div class="mb-3 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    🔒 Verifikasi pembayaran di atas terlebih dahulu sebelum memproses cetak atau mengirim pakaian ke pelanggan.
+                </div>
+            @endif
             <form method="POST" action="{{ route('admin.orders.updateStatus', $order) }}" class="space-y-3">
                 @csrf @method('PATCH')
                 <select name="status" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
@@ -181,11 +313,18 @@ $badge = fn($s) => match($s) {
                     </option>
                     @endforeach
                 </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" name="courier" value="{{ old('courier', $order->courier) }}" placeholder="Kurir (JNE/SiCepat)"
+                           class="px-3 py-2 border border-gray-200 rounded-lg text-xs">
+                    <input type="text" name="tracking_number" value="{{ old('tracking_number', $order->tracking_number) }}" placeholder="Nomor Resi Pengiriman"
+                           class="px-3 py-2 border border-gray-200 rounded-lg text-xs">
+                </div>
                 <textarea name="notes" placeholder="Catatan (opsional)…" rows="2"
                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-300"></textarea>
                 <button type="submit"
-                        class="w-full py-2.5 bg-primary hover:bg-orange-600 text-white text-sm font-semibold rounded-lg transition-colors">
-                    Simpan Status
+                        {{ $order->payment_status !== 'paid' ? 'disabled' : '' }}
+                        class="w-full py-2.5 bg-primary hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition-colors">
+                    Simpan Status &amp; Resi
                 </button>
             </form>
         </div>

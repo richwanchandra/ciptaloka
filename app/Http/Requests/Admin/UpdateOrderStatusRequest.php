@@ -17,6 +17,8 @@ class UpdateOrderStatusRequest extends FormRequest
                 'printing', 'quality_check', 'shipped', 'shipping',
                 'delivered', 'cancelled', 'refunded',
             ])],
+            'tracking_number' => 'nullable|string|max:120',
+            'courier' => 'nullable|string|max:60',
             'notes' => 'nullable|string|max:500',
         ];
     }

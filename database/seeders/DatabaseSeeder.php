@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\Address;
 use App\Models\Design;
 use App\Models\Order;
@@ -221,38 +220,20 @@ class DatabaseSeeder extends Seeder
 
         $products = [];
         foreach ($productsData as $data) {
+            $data = array_merge([
+                'stock' => 150,
+                'low_stock_threshold' => 10,
+                'track_stock' => true,
+            ], $data);
+
             $product = Product::updateOrCreate(['slug' => $data['slug']], $data);
             $products[$data['slug']] = $product;
 
-            $variantSets = [
-                'kaos-redmango' => [
-                    ['Putih', '#FFFFFF', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
-                    ['Hitam', '#191C1D', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
-                    ['Merah', '#DC2626', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
-                    ['Navy', '#1E3A8A', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
-                    ['Kuning Mustard', '#FBBF24', ['S', 'M', 'L', 'XL', 'XXL'], 'RM'],
-                ],
-                'hoodie-jumper' => [['Charcoal', '#374151', ['S', 'M', 'L', 'XL', 'XXL'], 'HJ']],
-                'mug-keramik' => [['Putih', '#FFFFFF', ['One Size'], 'MK']],
-                'tote-bag-canvas' => [['Natural', '#D6C7A5', ['One Size'], 'TB']],
-                'tumbler-vacuum' => [['Stainless', '#C8CDD3', ['One Size'], 'TV']],
-                'casing-armor' => [['Hitam', '#191C1D', ['One Size'], 'CA']],
-            ];
-
-            foreach ($variantSets[$data['slug']] ?? [] as [$colorName, $colorHex, $sizes, $prefix]) {
-                foreach ($sizes as $size) {
-                    ProductVariant::updateOrCreate(
-                        ['product_id' => $product->id, 'color_name' => $colorName, 'size' => $size],
-                        [
-                            'color_hex' => $colorHex,
-                            'sku' => "{$prefix}-{$colorName}-{$size}",
-                            'stock' => 150,
-                            'additional_price' => ($size === 'XXL') ? 5000 : 0,
-                        ]
-                    );
-                }
-            }
         }
+
+        // Palet warna lengkap untuk semua produk (kaos, hoodie, mug, tote,
+        // tumbler, casing). Idempoten: stok varian lama tidak di-reset.
+        $this->call(ProductColorVariantsSeeder::class);
 
         // 4. User Addresses
         $primaryAddress = Address::updateOrCreate(
@@ -312,6 +293,11 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $user->id,
                 'address_id' => $primaryAddress->id,
+                'shipping_recipient_name' => $primaryAddress->recipient_name,
+                'shipping_phone' => $primaryAddress->phone,
+                'shipping_full_address' => $primaryAddress->full_address,
+                'shipping_city' => $primaryAddress->city,
+                'shipping_postal_code' => $primaryAddress->postal_code,
                 'status' => 'in_production',
                 'payment_status' => 'paid',
                 'payment_method' => 'bca_va',

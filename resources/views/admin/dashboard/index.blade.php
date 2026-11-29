@@ -43,6 +43,57 @@
     </div>
 </div>
 
+{{-- Inventory alerts --}}
+@if(($stockSummary['out'] ?? 0) + ($stockSummary['low'] ?? 0) > 0)
+<div class="bg-white rounded-xl border border-amber-100 shadow-sm mb-6 overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-amber-100 bg-amber-50/50">
+        <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="triangle-alert" class="w-4 h-4"></i>
+            </span>
+            <div>
+                <h2 class="font-semibold text-gray-800 text-sm">Peringatan Stok</h2>
+                <p class="text-[11px] text-gray-500">
+                    {{ $stockSummary['out'] }} SKU habis • {{ $stockSummary['low'] }} SKU menipis
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('admin.stock.index', ['status' => 'out']) }}"
+               class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200">Lihat Habis</a>
+            <a href="{{ route('admin.stock.index', ['status' => 'low']) }}"
+               class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200">Lihat Menipis</a>
+        </div>
+    </div>
+    <div class="divide-y divide-gray-50">
+        @foreach($lowStockItems as $stockItem)
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <div class="min-w-0">
+                    <div class="text-sm font-medium text-gray-800 truncate">{{ $stockItem['product_name'] }}</div>
+                    <div class="text-xs text-gray-500">
+                        {{ $stockItem['label'] }}
+                        @if($stockItem['sku']) · <span class="font-mono text-[11px]">{{ $stockItem['sku'] }}</span> @endif
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $stockItem['status'] === 'out' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800' }}">
+                        {{ $stockItem['status'] === 'out' ? 'Habis' : 'Tersisa ' . $stockItem['stock'] . ' pcs' }}
+                    </span>
+                    <x-admin.stock-adjust :targets="[$stockItem]" label="Restock" />
+                </div>
+            </div>
+        @endforeach
+    </div>
+    @if($stockSummary['low'] + $stockSummary['out'] > $lowStockItems->count())
+        <div class="px-5 py-3 border-t border-gray-100 bg-gray-50/50 text-right">
+            <a href="{{ route('admin.stock.index') }}" class="text-xs font-semibold text-primary hover:underline">
+                Lihat semua ({{ $stockSummary['low'] + $stockSummary['out'] }}) →
+            </a>
+        </div>
+    @endif
+</div>
+@endif
+
 <div class="grid lg:grid-cols-2 gap-6">
 
     {{-- Recent Orders --}}

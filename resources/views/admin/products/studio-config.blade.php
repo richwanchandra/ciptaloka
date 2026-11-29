@@ -100,31 +100,58 @@
 
     {{-- 3. Manajemen Varian Warna & Ukuran --}}
     <div class="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-        <h2 class="font-bold text-gray-800 text-sm mb-3">Varian Warna & Ukuran Produk</h2>
+        <h2 class="font-bold text-gray-800 text-sm mb-1">Varian Warna & Ukuran Produk</h2>
+        <p class="text-[11px] text-gray-400 mb-3">Stok divalidasi per kombinasi warna + ukuran. Batas peringatan memicu badge stok menipis di dashboard & katalog.</p>
         <form method="POST" action="{{ route('admin.products.variants.store', $product) }}" class="flex flex-wrap gap-2 mb-4">
             @csrf
             <input type="text" name="color_name" placeholder="Nama Warna (mis. Sage Green)" required class="px-3 py-2 border border-gray-200 rounded-lg text-xs">
             <input type="color" name="color_hex" value="#4A7C59" class="h-9 w-12 border border-gray-200 rounded-lg">
             <input type="text" name="size" placeholder="Ukuran (L / One Size)" required class="px-3 py-2 border border-gray-200 rounded-lg text-xs w-32">
             <input type="number" name="stock" value="100" min="0" placeholder="Stok" required class="px-3 py-2 border border-gray-200 rounded-lg text-xs w-24">
+            <input type="number" name="low_stock_threshold" value="5" min="0" placeholder="Batas" class="px-3 py-2 border border-gray-200 rounded-lg text-xs w-24">
             <input type="number" name="additional_price" value="0" min="0" placeholder="+Harga" class="px-3 py-2 border border-gray-200 rounded-lg text-xs w-28">
             <button type="submit" class="px-4 py-2 bg-primary text-white text-xs font-semibold rounded-lg">Tambah Varian</button>
         </form>
 
-        <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
             @foreach($product->variants as $v)
-            <div class="flex items-center justify-between p-2.5 border border-gray-100 rounded-lg text-xs">
-                <div class="flex items-center gap-2">
-                    <span class="w-4 h-4 rounded-full border border-gray-300" style="background:{{ $v->color_hex }}"></span>
-                    <div>
-                        <div class="font-semibold">{{ $v->color_name }} • {{ $v->size }}</div>
-                        <div class="text-[10px] text-gray-400">Stok: {{ $v->stock }}</div>
+            @php
+                $variantState = $v->stock <= 0 ? 'out' : ($v->stock <= $v->low_stock_threshold ? 'low' : 'in');
+                $variantTarget = [[
+                    'key' => 'variant-' . $v->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'target_type' => 'variant',
+                    'target_id' => $v->id,
+                    'label' => $v->label,
+                    'sku' => $v->sku,
+                    'stock' => (int) $v->stock,
+                    'threshold' => (int) $v->low_stock_threshold,
+                ]];
+            @endphp
+            <div class="p-2.5 border rounded-lg text-xs {{ $variantState === 'out' ? 'border-red-200 bg-red-50/40' : ($variantState === 'low' ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100') }}">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full border border-gray-300" style="background:{{ $v->color_hex }}"></span>
+                        <div>
+                            <div class="font-semibold">{{ $v->color_name }} • {{ $v->size }}</div>
+                            <div class="text-[10px] text-gray-500">
+                                Stok: <strong>{{ $v->stock }}</strong> · Batas: {{ $v->low_stock_threshold }}
+                            </div>
+                        </div>
                     </div>
+                    <form method="POST" action="{{ route('admin.products.variants.destroy', [$product, $v]) }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="text-red-500 hover:underline text-[11px]">Hapus</button>
+                    </form>
                 </div>
-                <form method="POST" action="{{ route('admin.products.variants.destroy', [$product, $v]) }}">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="text-red-500 hover:underline text-[11px]">Hapus</button>
-                </form>
+                <div class="flex items-center justify-between gap-2 mt-2">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold
+                        {{ $variantState === 'out' ? 'bg-red-100 text-red-700' : ($variantState === 'low' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-700') }}">
+                        {{ $variantState === 'out' ? 'Habis' : ($variantState === 'low' ? 'Menipis' : 'Aman') }}
+                    </span>
+                    <x-admin.stock-adjust :targets="$variantTarget" label="Restock" />
+                </div>
             </div>
             @endforeach
         </div>

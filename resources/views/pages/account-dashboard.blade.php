@@ -77,7 +77,7 @@
                     </svg>
                     <span>Notifikasi & Update Promo</span>
                 </div>
-                <span class="px-1.5 py-0.2 rounded-full bg-[#f26b45] text-white text-[10px] font-bold">2</span>
+                <span class="px-1.5 py-0.2 rounded-full bg-[#f26b45] text-white text-[10px] font-bold">{{ $user['notif_count'] ?? 0 }}</span>
             </a>
         </div>
 
@@ -106,24 +106,21 @@
             </a>
         </div>
 
-        <!-- Creator Portal Link -->
-        <a href="{{ route('auth.register') }}" 
-           class="p-4 rounded-2xl bg-gradient-to-r from-purple-900 to-indigo-900 text-white flex items-center justify-between shadow-md">
-            <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Portal Kreator</span>
-                <h4 class="text-xs font-bold mt-0.5">Mulai Jualan Desain Custom</h4>
-                <p class="text-[11px] text-purple-200 mt-0.5">Buka toko tanpa modal & stok barang.</p>
-            </div>
-            <span class="px-3 py-1.5 rounded-xl bg-white text-purple-900 font-bold text-xs shadow-xs">
-                Daftar
-            </span>
-        </a>
-
-        <!-- Logout Action -->
-        <a href="{{ route('auth.login') }}" 
-           class="h-11 rounded-xl border border-red-200 text-red-600 font-bold text-xs flex items-center justify-center hover:bg-red-50 transition-colors">
-            Keluar Akun
-        </a>
+        <!-- Auth Action -->
+        @if(!empty($user['is_authenticated']))
+            <form method="POST" action="{{ route('auth.logout') }}">
+                @csrf
+                <button type="submit"
+                        class="w-full h-11 rounded-xl border border-red-200 text-red-600 font-bold text-xs flex items-center justify-center hover:bg-red-50 transition-colors">
+                    Keluar Akun
+                </button>
+            </form>
+        @else
+            <a href="{{ route('auth.login') }}"
+               class="h-11 rounded-xl border border-[#f26b45] text-[#f26b45] font-bold text-xs flex items-center justify-center hover:bg-orange-50 transition-colors">
+                Masuk / Ganti Akun
+            </a>
+        @endif
 
     </div>
 

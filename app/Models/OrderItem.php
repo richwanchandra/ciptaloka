@@ -13,6 +13,8 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'product_variant_id',
+        'device_model_id',
         'design_id',
         'product_snapshot',
         'design_snapshot',
@@ -49,6 +51,16 @@ class OrderItem extends Model
     public function design(): BelongsTo
     {
         return $this->belongsTo(Design::class);
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    public function deviceModel(): BelongsTo
+    {
+        return $this->belongsTo(DeviceModel::class);
     }
 
     public function getFormattedPriceAttribute(): string

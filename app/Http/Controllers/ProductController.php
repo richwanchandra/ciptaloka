@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\StockService;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function __construct(private StockService $stockService) {}
+
     /**
      * Display 02 Katalog Produk - Ciptaloka Mobile (Figma Frame 102:2454)
      */
@@ -22,9 +25,10 @@ class ProductController extends Controller
         };
         $search = $request->query('q', '');
 
-        $dbProducts = Product::active()->with('category')->get();
+        $dbProducts = Product::active()->with(['category', 'variants', 'deviceModels'])->get();
         if ($dbProducts->isNotEmpty()) {
             $products = $dbProducts->map(function ($item) {
+                $stock = $this->stockService->catalogAvailability($item);
                 $catSlug = 'semua';
                 if ($item->category) {
                     if (str_contains($item->category->slug, 'kaos')) {
@@ -43,6 +47,7 @@ class ProductController extends Controller
                     'rating' => (string) $item->rating,
                     'slug' => $item->slug,
                     'image' => $item->image_src,
+                    'stock' => $stock,
                 ];
             })->toArray();
         } else {
@@ -55,6 +60,7 @@ class ProductController extends Controller
                     'rating' => '4.9',
                     'slug' => 'kaos-redmango',
                     'image' => 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=300&auto=format&fit=crop&q=80',
+                    'stock' => ['tracked' => false, 'available' => null, 'status' => 'untracked', 'label' => 'Stok Tersedia', 'in_stock' => true, 'low_stock' => false],
                 ],
             ];
         }
@@ -67,8 +73,25 @@ class ProductController extends Controller
      */
     public function show($slug = 'kaos-redmango')
     {
-        $dbProduct = Product::where('slug', $slug)->with(['variants', 'category'])->first();
+        $dbProduct = Product::where('slug', $slug)->with(['variants', 'category', 'deviceModels'])->first();
         abort_unless($dbProduct, 404);
+
+        $previewType = $this->previewType($slug);
+        $isApparel = in_array($previewType, ['shirt', 'hoodie'], true);
+
+        $sizes = $isApparel
+            ? $dbProduct->variants
+                ->pluck('size')
+                ->filter(fn ($size) => $size && $size !== 'One Size')
+                ->unique()
+                ->sortBy(fn ($size) => array_search($size, ['S', 'M', 'L', 'XL', 'XXL', '3XL'], true))
+                ->values()
+                ->all()
+            : [];
+
+        if ($isApparel && $sizes === []) {
+            $sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+        }
 
         $product = [
             'slug' => $dbProduct->slug,
@@ -83,10 +106,24 @@ class ProductController extends Controller
             'reviews_count' => $dbProduct->reviews_count,
             'description' => $dbProduct->description,
             'colors' => $this->colorPalette($dbProduct),
-            'preview_type' => $this->previewType($slug),
-            'sizes' => in_array($slug, ['kaos-redmango', 'hoodie-jumper'], true)
-                ? ['S', 'M', 'L', 'XL', 'XXL']
-                : [],
+            'preview_type' => $previewType,
+            'sizes' => $sizes,
+            'stock' => $this->stockService->catalogAvailability($dbProduct),
+            'track_stock' => (bool) $dbProduct->track_stock,
+            'product_stock' => (int) $dbProduct->stock,
+            'low_stock_threshold' => (int) $dbProduct->low_stock_threshold,
+            'requires_device_model' => (bool) $dbProduct->requires_device_model,
+            'device_stock' => (int) $dbProduct->deviceModels->where('is_active', true)->sum('stock'),
+            'variants' => $dbProduct->variants->map(fn ($variant) => [
+                'id' => $variant->id,
+                'color' => $variant->color_name,
+                'size' => $variant->size,
+                'mockup_image_url' => $variant->mockup_image_url,
+                'stock' => max(0, (int) $variant->stock),
+                'threshold' => (int) $variant->low_stock_threshold,
+                'in_stock' => (int) $variant->stock > 0,
+                'low_stock' => (int) $variant->stock > 0 && (int) $variant->stock <= (int) $variant->low_stock_threshold,
+            ])->values()->all(),
             'specs' => [
                 ['title' => $dbProduct->material, 'desc' => $dbProduct->description],
                 ['title' => 'Teknik Cetak', 'desc' => $dbProduct->print_technique],
@@ -122,7 +159,10 @@ class ProductController extends Controller
             ->map(fn ($variant) => [
                 'name' => $variant->color_name,
                 'hex' => $variant->color_hex,
-                'image' => null,
+                'image' => $variant->mockup_image_url,
+                'stock' => (int) $product->variants
+                    ->where('color_name', $variant->color_name)
+                    ->sum('stock'),
             ])
             ->values()
             ->all() ?? [];

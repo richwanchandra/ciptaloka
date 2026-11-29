@@ -55,6 +55,28 @@
                 </div>
             </div>
 
+            <div class="grid sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Stok Awal (pcs)</label>
+                    <input type="number" name="stock" value="{{ old('stock', 0) }}" min="0" required
+                           class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Batas Stok Menipis</label>
+                    <input type="number" name="low_stock_threshold" value="{{ old('low_stock_threshold', 5) }}" min="0" required
+                           class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+                </div>
+                <div class="flex items-end pb-2">
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="hidden" name="track_stock" value="0">
+                        <input type="checkbox" name="track_stock" value="1" {{ old('track_stock', 1) ? 'checked' : '' }}
+                               class="rounded border-gray-300 text-orange-500 focus:ring-orange-400">
+                        Lacak stok produk ini
+                    </label>
+                </div>
+            </div>
+            <p class="text-[11px] text-gray-400 -mt-2">Jika produk memiliki varian warna/ukuran, stok divalidasi per varian. Kelola stok varian di halaman Studio Config atau Manajemen Stok.</p>
+
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">URL Gambar</label>
                 <input type="url" name="image_url" value="{{ old('image_url') }}" placeholder="https://…"

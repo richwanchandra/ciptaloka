@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login – Ciptaloka</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/ciptaloka-logo.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
     tailwind.config = {
@@ -16,14 +17,9 @@
     <!-- Card -->
     <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
         <!-- Header bar -->
-        <div class="bg-sidebar px-8 py-7 text-center">
-            <div class="inline-flex items-center gap-2 mb-1">
-                <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-                    <span class="text-white font-black text-lg">C</span>
-                </div>
-                <span class="text-white font-bold text-xl">Ciptaloka</span>
-            </div>
-            <p class="text-gray-400 text-xs mt-1">Back-Office Admin Panel</p>
+        <div class="bg-white border-b border-gray-100 border-t-4 border-t-[#0088C2] px-8 py-6 text-center">
+            <img src="{{ asset('images/ciptaloka-logo.png') }}" alt="Ciptaloka" class="h-9 w-auto mx-auto object-contain">
+            <p class="text-gray-500 text-xs font-medium mt-2">Back-Office Admin Panel</p>
         </div>
 
         <!-- Form -->

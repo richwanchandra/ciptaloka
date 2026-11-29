@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Services\CustomerSessionService;
 
 class PointsController extends Controller
 {
-    /**
-     * Display 08 Dapat Poin (Figma Frame 102:927)
-     */
+    public function __construct(private CustomerSessionService $customerSession) {}
+
     public function index()
     {
-        return view('pages.points', [
-            'points' => 2450,
-            'rupiahValue' => 'Rp24.500',
-        ]);
+        $user = $this->customerSession->activeUser();
+        $points = (int) ($user?->loyalty_points ?? 0);
+        $rupiahValue = 'Rp' . number_format($points * 10, 0, ',', '.');
+        $redemptions = $user
+            ? $user->orders()->where('points_redeemed', '>', 0)->latest()->limit(5)->get()
+            : collect();
+
+        return view('pages.points', compact('points', 'rupiahValue', 'redemptions', 'user'));
     }
 }

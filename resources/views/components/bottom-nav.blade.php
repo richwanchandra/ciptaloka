@@ -1,10 +1,10 @@
 @props([
-    'active' => 'home', // 'home' | 'catalog' | 'studio' | 'account'
+    'active' => 'home', // 'home' | 'catalog' | 'account'
 ])
 
 <!-- Bottom Navigation Bar (Figma 102:2030) -->
 <nav class="sticky bottom-0 z-40 bg-white/95 backdrop-blur-md shadow-[0px_-4px_16px_0px_rgba(15,23,42,0.06)] border-t border-slate-100 w-full">
-    <div class="h-[74px] grid grid-cols-4 items-center px-2">
+    <div class="h-[74px] grid grid-cols-3 items-center px-2">
         <!-- 1. Beranda -->
         <a href="{{ route('home') }}" 
            class="flex flex-col items-center justify-center py-1 transition-colors {{ $active === 'home' ? 'text-[#f26b45]' : 'text-[#58413b] hover:text-[#191c1d]' }}">
@@ -33,21 +33,7 @@
             <span class="text-[11px] font-semibold mt-1 tracking-tight">Produk</span>
         </a>
 
-        <!-- 3. Inspirasi & Studio Desain -->
-        <a href="{{ route('studio') }}" 
-           class="flex flex-col items-center justify-center py-1 transition-colors {{ $active === 'studio' ? 'text-[#f26b45]' : 'text-[#58413b] hover:text-[#191c1d]' }}">
-            <div class="relative">
-                <svg class="w-6 h-6 {{ $active === 'studio' ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
-                @if($active === 'studio')
-                    <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#f26b45]"></span>
-                @endif
-            </div>
-            <span class="text-[11px] font-semibold mt-1 tracking-tight">Studio Desain</span>
-        </a>
-
-        <!-- 4. Akun -->
+        <!-- 3. Akun -->
         <a href="{{ route('account.dashboard') }}" 
            class="flex flex-col items-center justify-center py-1 transition-colors {{ $active === 'account' ? 'text-[#f26b45]' : 'text-[#58413b] hover:text-[#191c1d]' }}">
             <div class="relative">

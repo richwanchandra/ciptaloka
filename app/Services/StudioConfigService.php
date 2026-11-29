@@ -92,6 +92,10 @@ class StudioConfigService
                     'slug' => $d->slug,
                     'camera_mask_url' => $d->camera_mask_url,
                     'additional_price' => (int) $d->additional_price,
+                    'stock' => (int) $d->stock,
+                    'low_stock_threshold' => (int) $d->low_stock_threshold,
+                    'in_stock' => (int) $d->stock > 0,
+                    'low_stock' => (int) $d->stock > 0 && (int) $d->stock <= (int) $d->low_stock_threshold,
                 ])
                 ->values()
                 ->all();
@@ -104,6 +108,9 @@ class StudioConfigService
                 'print_area_spec' => $product->print_area_spec,
                 'base_price' => (int) $product->base_price,
                 'formatted_price' => $product->formatted_price,
+                'stock' => (int) $product->stock,
+                'low_stock_threshold' => (int) $product->low_stock_threshold,
+                'track_stock' => (bool) $product->track_stock,
                 'is_customizable' => (bool) $product->is_customizable,
                 'requires_device_model' => (bool) $product->requires_device_model,
                 'mockup_type' => $mockupType,
@@ -115,6 +122,10 @@ class StudioConfigService
                     'color_hex' => $v->color_hex,
                     'size' => $v->size,
                     'stock' => (int) $v->stock,
+                    'low_stock_threshold' => (int) $v->low_stock_threshold,
+                    'mockup_image_url' => $v->mockup_image_url,
+                    'in_stock' => (int) $v->stock > 0,
+                    'low_stock' => (int) $v->stock > 0 && (int) $v->stock <= (int) $v->low_stock_threshold,
                     'additional_price' => (int) $v->additional_price,
                 ])->values()->all(),
                 'print_sides' => $printSides,

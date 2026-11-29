@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="800" height="800" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>Mockup Mug</title>
+  <defs>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000" flood-opacity="0.26"/>
+    </filter>
+    <!-- Mug body: cylindrical shading left-to-right -->
+    <linearGradient id="mugCyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.32"/>
+      <stop offset="12%"  stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="30%"  stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="68%"  stop-color="#000" stop-opacity="0.00"/>
+      <stop offset="88%"  stop-color="#000" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.36"/>
+    </linearGradient>
+    <!-- Top-to-bottom taper shading -->
+    <linearGradient id="mugV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.16"/>
+    </linearGradient>
+    <!-- Handle gradient -->
+    <linearGradient id="handleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#fff" stop-opacity="0.18"/>
+      <stop offset="50%"  stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.26"/>
+    </linearGradient>
+    <!-- Rim ellipse shading -->
+    <radialGradient id="rimGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.44"/>
+      <stop offset="60%"  stop-color="#000" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.08"/>
+    </radialGradient>
+    <!-- Floor shadow -->
+    <radialGradient id="floorShad" cx="50%" cy="30%" r="50%">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.00"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Floor ellipse shadow -->
+  <ellipse cx="250" cy="440" rx="140" ry="22" fill="url(#floorShad)"/>
+
+  <g filter="url(#shadow)">
+    <!-- Mug body -->
+    <path fill="#1E3A8A"
+          d="M110 118 C110 104 118 98 134 98 L366 98 C382 98 390 104 390 118
+             L376 376 C374 406 342 420 250 420 C158 420 126 406 124 376 Z"/>
+  </g>
+
+  <!-- Body shading layers -->
+  <path fill="url(#mugCyl)"
+        d="M110 118 C110 104 118 98 134 98 L366 98 C382 98 390 104 390 118 L376 376 C374 406 342 420 250 420 C158 420 126 406 124 376 Z"/>
+  <path fill="url(#mugV)"
+        d="M110 118 C110 104 118 98 134 98 L366 98 C382 98 390 104 390 118 L376 376 C374 406 342 420 250 420 C158 420 126 406 124 376 Z"/>
+
+  <!-- Handle outer shape -->
+  <path fill="#1E3A8A" stroke="#00000030" stroke-width="2"
+        d="M386 158 C460 158 480 198 480 230 C480 262 460 310 386 310"/>
+  <path fill="none" stroke="#00000030" stroke-width="18"
+        d="M386 162 C452 162 468 196 468 228 C468 260 452 302 386 302"/>
+  <path fill="none" stroke="#1E3A8A" stroke-width="14"
+        d="M386 162 C452 162 468 196 468 228 C468 260 452 302 386 302"/>
+  <!-- Handle shading -->
+  <path fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="6"
+        d="M388 162 C454 162 470 198 470 228 C470 258 454 300 388 300"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.20" stroke-width="4"
+        d="M384 165 C446 165 462 198 462 228 C462 258 446 298 384 298"/>
+
+  <!-- Rim top ellipse (darker top = depth of ceramic) -->
+  <ellipse cx="250" cy="98" rx="140" ry="34" fill="#c0c8d2" stroke="#8899aa" stroke-opacity="0.5" stroke-width="3"/>
+  <ellipse cx="250" cy="96" rx="118" ry="22" fill="#6b7a8a" fill-opacity="0.60"/>
+  <!-- Coffee surface (liquid) -->
+  <ellipse cx="250" cy="94" rx="102" ry="16" fill="#3b2008" fill-opacity="0.84"/>
+  <!-- Coffee highlight -->
+  <ellipse cx="232" cy="90" rx="28" ry="6" fill="#ffffff" fill-opacity="0.08" transform="rotate(-15 232 90)"/>
+
+  <!-- Bottom ellipse (foot of mug) -->
+  <ellipse cx="250" cy="412" rx="122" ry="12" fill="#000000" fill-opacity="0.10"/>
+
+  <!-- Subtle horizontal label area guides (decorative) -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" d="M114 170 L384 162"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" d="M118 350 L380 348"/>
+</svg>

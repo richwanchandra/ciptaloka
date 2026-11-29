@@ -3,8 +3,12 @@
     'title' => '',
     'backUrl' => null,
     'helpUrl' => null,
-    'cartCount' => 1,
+    'cartCount' => null,
 ])
+@php
+    $resolvedCartCount = $cartCount ?? ($navCartCount ?? 0);
+    $resolvedUserInitial = $navUserInitial ?? 'U';
+@endphp
 
 @if ($variant === 'brand')
     <!-- Brand Header (Figma 102:2010) -->
@@ -12,13 +16,10 @@
         <div class="h-16 flex items-center justify-between px-4">
             <!-- Brand Logo -->
             <a href="{{ route('home') }}" class="flex items-center gap-2 group">
-                <div class="w-8 h-8 rounded-lg bg-[#f26b45] flex items-center justify-center text-white font-black text-base shadow-sm group-hover:scale-105 transition-transform">
-                    c
-                </div>
-                <div class="flex flex-col">
-                    <span class="font-bold text-xl tracking-tight text-[#f26b45] lowercase leading-none">ciptaloka</span>
-                    <span class="text-[9px] font-semibold text-[#58413b] tracking-wider uppercase leading-tight">custom print</span>
-                </div>
+                <img src="{{ asset('images/ciptaloka-logo.png') }}"
+                     alt="Ciptaloka"
+                     class="h-7 w-auto object-contain group-hover:scale-105 transition-transform">
+                <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-bold text-[#58413b] tracking-wider uppercase leading-none">custom print</span>
             </a>
 
             <!-- Right Action Icons -->
@@ -35,15 +36,14 @@
                     <svg class="w-5 h-5 text-[#58413b]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                     </svg>
-                    <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f26b45] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm"
-                          x-text="cartCount">
-                        {{ $cartCount }}
+                    <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f26b45] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm">
+                        {{ $resolvedCartCount }}
                     </span>
                 </a>
 
                 <!-- User Profile Avatar -->
                 <a href="{{ route('account.dashboard') }}" class="w-8 h-8 ml-1 rounded-full bg-[#a93715] flex items-center justify-center text-white text-xs font-bold ring-2 ring-[#ffdbd1] hover:ring-[#f26b45] transition-all">
-                    <span>U</span>
+                    <span>{{ $resolvedUserInitial }}</span>
                 </a>
             </div>
         </div>
@@ -79,7 +79,7 @@
                 </a>
                 
                 <a href="{{ route('account.dashboard') }}" class="w-7 h-7 rounded-full bg-[#a93715] flex items-center justify-center text-white text-[11px] font-bold">
-                    <span>U</span>
+                    <span>{{ $resolvedUserInitial }}</span>
                 </a>
             </div>
         </div>

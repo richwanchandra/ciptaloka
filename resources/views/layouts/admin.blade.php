@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') – Ciptaloka Admin</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/ciptaloka-logo.png') }}">
 
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -71,15 +72,10 @@
         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
     >
         <!-- Logo -->
-        <div class="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
-            <div class="w-11 h-11 bg-primary rounded-2xl flex items-center justify-center shadow-sm shadow-orange-200">
-                <i data-lucide="printer" class="w-6 h-6 text-white"></i>
-            </div>
-            <div>
-                <span class="text-gray-800 font-bold text-lg leading-tight">Ciptaloka</span>
-                <div class="text-gray-400 text-xs">Platform Produksi</div>
-            </div>
-        </div>
+        <a href="{{ route('admin.dashboard') }}" class="flex flex-col items-start gap-1 px-5 py-4 border-b border-gray-100">
+            <img src="{{ asset('images/ciptaloka-logo.png') }}" alt="Ciptaloka" class="h-7 w-auto object-contain">
+            <span class="text-gray-400 text-[11px] font-medium tracking-wide">Back-Office • Platform Produksi</span>
+        </a>
 
         <!-- Nav -->
         <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-5">
@@ -101,22 +97,22 @@
                 <p class="sidebar-section">Pesanan &amp; Produksi</p>
                 <div class="space-y-1">
                     <a href="{{ route('admin.orders.index') }}"
-                       class="sidebar-link {{ request()->routeIs('admin.orders.*') && !request('status') ? 'active' : '' }}">
+                       class="sidebar-link {{ request()->routeIs('admin.orders.*') && !request('status') && !request('payment_status') ? 'active' : '' }}">
                         <i data-lucide="clipboard-list" class="w-5 h-5 text-gray-400"></i>
                         <span class="flex-1">Semua Pesanan</span>
-                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-600">142</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-600">{{ $adminCounts['all_orders'] ?? 0 }}</span>
                     </a>
-                    <a href="{{ route('admin.orders.index', ['status' => 'pending_payment']) }}"
-                       class="sidebar-link {{ request()->routeIs('admin.orders.*') && request('status') === 'pending_payment' ? 'active' : '' }}">
+                    <a href="{{ route('admin.orders.index', ['payment_status' => 'waiting_verification']) }}"
+                       class="sidebar-link {{ request()->routeIs('admin.orders.*') && request('payment_status') === 'waiting_verification' ? 'active' : '' }}">
                         <i data-lucide="badge-check" class="w-5 h-5 text-gray-400"></i>
                         <span class="flex-1">Verifikasi Bayar</span>
-                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600">18</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ ($adminCounts['waiting_verification'] ?? 0) > 0 ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-600' }}">{{ $adminCounts['waiting_verification'] ?? 0 }}</span>
                     </a>
                     <a href="{{ route('admin.orders.index', ['status' => 'in_production']) }}"
                        class="sidebar-link {{ request()->routeIs('admin.orders.*') && request('status') === 'in_production' ? 'active' : '' }}">
                         <i data-lucide="printer" class="w-5 h-5 text-gray-400"></i>
                         <span class="flex-1">Antrean Cetak DTF</span>
-                        <span class="w-2 h-2 rounded-full bg-primary"></span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600">{{ $adminCounts['in_production'] ?? 0 }}</span>
                     </a>
                     <a href="{{ route('admin.orders.index', ['status' => 'shipped']) }}"
                        class="sidebar-link {{ request()->routeIs('admin.orders.*') && request('status') === 'shipped' ? 'active' : '' }}">
@@ -139,6 +135,16 @@
                        class="sidebar-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
                         <i data-lucide="package-2" class="w-5 h-5 text-gray-400"></i>
                         <span class="flex-1">Daftar Produk</span>
+                    </a>
+                    <a href="{{ route('admin.stock.index') }}"
+                       class="sidebar-link {{ request()->routeIs('admin.stock.*') ? 'active' : '' }}">
+                        <i data-lucide="warehouse" class="w-5 h-5 text-gray-400"></i>
+                        <span class="flex-1">Manajemen Stok</span>
+                        @if(($adminCounts['low_stock'] ?? 0) > 0)
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ ($adminCounts['out_of_stock'] ?? 0) > 0 ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700' }}">
+                                {{ $adminCounts['low_stock'] }}
+                            </span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.categories.index') }}"
                        class="sidebar-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
@@ -207,10 +213,13 @@
         <header class="sticky top-0 z-10 bg-white border-b border-gray-100">
             <div class="flex items-center justify-between h-16 px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center gap-4">
-                    <!-- Mobile hamburger -->
+                    <!-- Mobile hamburger + logo -->
                     <button @click="sidebarOpen = true" class="lg:hidden text-gray-500 hover:text-gray-700">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
+                    <a href="{{ route('admin.dashboard') }}" class="lg:hidden inline-flex items-center">
+                        <img src="{{ asset('images/ciptaloka-logo.png') }}" alt="Ciptaloka" class="h-5 w-auto object-contain">
+                    </a>
                     <!-- Breadcrumb -->
                     <nav class="text-sm text-gray-500">
                         @yield('breadcrumb', '<span>Dashboard</span>')

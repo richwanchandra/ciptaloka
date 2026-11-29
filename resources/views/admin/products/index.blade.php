@@ -46,6 +46,7 @@
                     <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Produk</th>
                     <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Kategori</th>
                     <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Harga</th>
+                    <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Stok</th>
                     <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
                     <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Aksi</th>
                 </tr>
@@ -69,6 +70,28 @@
                     <td class="px-5 py-3 text-gray-600">{{ $product->category->name ?? '—' }}</td>
                     <td class="px-5 py-3 font-medium text-gray-700">{{ $product->formatted_price }}</td>
                     <td class="px-5 py-3">
+                        @php
+                            $stockState = $product->stock_state;
+                            $stockTargets = $product->stock_targets;
+                        @endphp
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold {{ $stockState['status'] === 'out' ? 'text-red-600' : ($stockState['status'] === 'low' ? 'text-amber-600' : 'text-gray-800') }}">
+                                {{ $stockState['available'] === null ? '∞' : number_format($stockState['available']) }}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold
+                                {{ $stockState['status'] === 'out' ? 'bg-red-100 text-red-700' : ($stockState['status'] === 'low' ? 'bg-amber-100 text-amber-800' : ($stockState['status'] === 'untracked' ? 'bg-gray-100 text-gray-500' : 'bg-green-100 text-green-700')) }}">
+                                {{ $stockState['label'] }}
+                            </span>
+                        </div>
+                        @if(count($stockTargets) > 1)
+                            <div class="text-[10px] text-gray-400 mt-0.5">
+                                {{ count($stockTargets) }} varian ·
+                                <a href="{{ route('admin.products.edit', $product) }}#kelola-stok-varian"
+                                   class="text-primary font-semibold hover:underline">kelola stok varian →</a>
+                            </div>
+                        @endif
+                    </td>
+                    <td class="px-5 py-3">
                         <span class="px-2 py-1 rounded-full text-[11px] font-semibold
                             {{ $product->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
                             {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -76,7 +99,8 @@
                     </td>
                     <td class="px-5 py-3">
                         @if(auth()->user()->role !== 'staff')
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <x-admin.stock-adjust :targets="$product->stock_targets" label="Stok" />
                             <a href="{{ route('admin.products.studio-config.edit', $product) }}"
                                class="text-xs px-3 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50">Studio</a>
                             <a href="{{ route('admin.products.edit', $product) }}"
@@ -112,7 +136,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="text-center py-12 text-gray-400">Tidak ada produk ditemukan.</td></tr>
+                <tr><td colspan="6" class="text-center py-12 text-gray-400">Tidak ada produk ditemukan.</td></tr>
                 @endforelse
             </tbody>
         </table>

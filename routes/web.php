@@ -34,36 +34,54 @@ Route::get('/studio/{product?}', [StudioController::class, 'index'])->name('stud
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
 Route::patch('/keranjang/item/{cartItem}', [CartController::class, 'updateQty'])->name('cart.item.update');
 Route::delete('/keranjang/item/{cartItem}', [CartController::class, 'destroyItem'])->name('cart.item.destroy');
+Route::post('/keranjang/kupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::delete('/keranjang/kupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 Route::get('/keranjang/kosong', [CartController::class, 'empty'])->name('cart.empty');
+
 Route::get('/checkout/alamat', [CheckoutController::class, 'address'])->name('checkout.address');
+Route::post('/checkout/alamat/tambah', [CheckoutController::class, 'storeAddress'])->name('checkout.address.store');
+Route::post('/checkout/alamat/pilih', [CheckoutController::class, 'selectAddress'])->name('checkout.address.select');
+
 Route::get('/checkout/pengiriman', [CheckoutController::class, 'shipping'])->name('checkout.shipping');
+Route::post('/checkout/pengiriman', [CheckoutController::class, 'selectShipping'])->name('checkout.shipping.select');
+
 Route::get('/checkout/pembayaran', [CheckoutController::class, 'payment'])->name('checkout.payment');
+Route::post('/checkout/pembayaran', [CheckoutController::class, 'selectPayment'])->name('checkout.payment.select');
+
 Route::get('/checkout/ringkasan', [CheckoutController::class, 'summary'])->name('checkout.summary');
 Route::post('/checkout/proses', [CheckoutController::class, 'placeOrder'])->name('checkout.place');
 
-// 04 • Hasil Pembayaran & Pelacakan Order
+// 04 • Hasil Pembayaran, Upload Bukti & Pelacakan Order
 Route::get('/pembayaran/menunggu', [PaymentController::class, 'pending'])->name('payment.pending');
+Route::post('/pembayaran/{orderNumber}/upload-bukti', [PaymentController::class, 'uploadProof'])->name('payment.upload-proof');
 Route::get('/pembayaran/berhasil', [PaymentController::class, 'success'])->name('payment.success');
 Route::get('/pembayaran/gagal', [PaymentController::class, 'failed'])->name('payment.failed');
 Route::get('/konfirmasi-pembayaran', [PaymentController::class, 'confirm'])->name('payment.confirm');
+Route::post('/konfirmasi-pembayaran', [PaymentController::class, 'storeConfirm'])->name('payment.confirm.store');
 Route::get('/cek-pesanan', [OrderController::class, 'check'])->name('order.check');
 Route::get('/pesanan/{id?}/lacak', [OrderController::class, 'tracking'])->name('order.tracking');
 
 // 05 • Akun, Loyalitas & Notifikasi
 Route::get('/akun', [AccountController::class, 'dashboard'])->name('account.dashboard');
 Route::get('/akun/pesanan', [AccountController::class, 'orders'])->name('account.orders');
+Route::post('/akun/pesanan/{order:order_number}/batalkan', [AccountController::class, 'cancelOrder'])->name('account.orders.cancel');
 Route::get('/notifikasi', [AccountController::class, 'notifications'])->name('notifications');
 Route::get('/poin', [PointsController::class, 'index'])->name('points.info');
 
 // 06 • Layanan Pelanggan & Komplain Retur
 Route::get('/komplain', [SupportController::class, 'complaint'])->name('support.complaint');
 Route::get('/komplain/ajukan', [SupportController::class, 'createComplaint'])->name('support.complaint.create');
+Route::post('/komplain/ajukan', [SupportController::class, 'storeComplaint'])->name('support.complaint.store');
 Route::get('/komplain/status/{ticket?}', [SupportController::class, 'returnStatus'])->name('support.return.status');
 Route::get('/hubungi-kami', [SupportController::class, 'contact'])->name('support.contact');
 
-// 07 • Autentikasi Kreator & Pelanggan
+// 07 • Autentikasi Pelanggan
 Route::get('/masuk', [AuthController::class, 'login'])->name('auth.login');
-Route::get('/daftar-kreator', [AuthController::class, 'register'])->name('auth.register');
+Route::post('/masuk', [AuthController::class, 'authenticate'])->name('auth.login.post');
+Route::get('/akun/daftar', [AuthController::class, 'register'])->name('auth.register');
+Route::post('/akun/daftar', [AuthController::class, 'storeCustomer'])->name('auth.register.post');
+Route::redirect('/daftar-kreator', '/akun')->name('auth.register.legacy');
+Route::post('/keluar', [AuthController::class, 'logout'])->name('auth.logout');
 
 
 // ============================================================
@@ -79,6 +97,7 @@ use App\Http\Controllers\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Admin\StudioAssetController as AdminStudioAssetController;
 use App\Http\Controllers\Admin\DeviceModelController as AdminDeviceModelController;
 use App\Http\Controllers\Admin\ProductStudioConfigController as AdminProductStudioConfigController;
+use App\Http\Controllers\Admin\StockController as AdminStockController;
 
 // Admin Auth (public)
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -101,6 +120,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('products/{product}/variants', [AdminProductStudioConfigController::class, 'storeVariant'])->name('products.variants.store');
     Route::delete('products/{product}/variants/{variant}', [AdminProductStudioConfigController::class, 'destroyVariant'])->name('products.variants.destroy');
 
+    // Inventory: monitoring, audit trail & quick adjustment
+    Route::get('stock', [AdminStockController::class, 'index'])->name('stock.index');
+    Route::get('stock/movements', [AdminStockController::class, 'movements'])->name('stock.movements');
+    Route::patch('stock/adjust', [AdminStockController::class, 'adjust'])->name('stock.adjust');
+
     // Device Models (Casing HP)
     Route::get('device-models', [AdminDeviceModelController::class, 'index'])->name('device-models.index');
     Route::post('device-models', [AdminDeviceModelController::class, 'store'])->name('device-models.store');
@@ -119,10 +143,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     // Categories
     Route::resource('categories', AdminCategoryController::class);
 
-    // Orders & Design Production Download
+    // Orders & Design Production Download + Payment Verification
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::get('orders/{order}/items/{orderItem}/download/{type}', [AdminOrderController::class, 'downloadDesignFile'])->name('orders.design.download');
+    Route::post('orders/{order}/verify-payment', [AdminOrderController::class, 'verifyPayment'])->name('orders.verify-payment');
     Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
 
     // Users

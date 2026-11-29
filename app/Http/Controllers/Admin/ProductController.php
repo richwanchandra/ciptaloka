@@ -8,16 +8,21 @@ use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\StockService;
 use App\Services\StudioConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
-    public function __construct(private StudioConfigService $configService) {}
+    public function __construct(
+        private StudioConfigService $configService,
+        private StockService $stockService,
+    ) {}
+
     public function index(Request $request)
     {
-        $query = Product::with('category');
+        $query = Product::with(['category', 'variants']);
 
         if ($search = $request->input('search')) {
             $query->where('name', 'like', "%{$search}%");
@@ -31,6 +36,13 @@ class ProductController extends Controller
 
         $products   = $query->latest()->paginate(15)->withQueryString();
         $categories = Category::orderBy('name')->get();
+
+        $products->getCollection()->transform(function (Product $product) {
+            $product->setAttribute('stock_state', $this->stockService->catalogAvailability($product));
+            $product->setAttribute('stock_targets', $this->stockService->targetsForProduct($product));
+
+            return $product;
+        });
 
         return view('admin.products.index', compact('products', 'categories'));
     }
@@ -48,9 +60,26 @@ class ProductController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
-        $product = Product::create($data);
+        $initialStock = max(0, (int) ($data['stock'] ?? 0));
+        unset($data['stock']);
 
-        ActivityLog::log('created', 'Product', $product->id, [], $data);
+        $product = Product::create(array_merge($data, ['stock' => 0]));
+
+        if ($initialStock > 0) {
+            $this->stockService->adjustStock(
+                $product,
+                'product',
+                $product->id,
+                'set',
+                $initialStock,
+                'Stok awal produk saat dibuat.',
+                auth()->id(),
+                'in',
+                'stock_initial',
+            );
+        }
+
+        ActivityLog::log('created', 'Product', $product->id, [], array_merge($data, ['stock' => $initialStock]));
 
         return redirect()->route('admin.products.index')
             ->with('success', "Produk \"{$product->name}\" berhasil ditambahkan.");
@@ -60,6 +89,8 @@ class ProductController extends Controller
     {
         abort_if(auth()->user()->role === 'staff', 403, 'Staff tidak memiliki izin mengelola produk.');
         $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $product->load('variants')->loadCount('variants');
+
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
@@ -70,13 +101,30 @@ class ProductController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
+        $newStock = max(0, (int) ($data['stock'] ?? $product->stock));
+        $oldStock = (int) $product->stock;
+        unset($data['stock']);
+
         if (array_key_exists('image_url', $data) && $data['image_url'] !== $product->image_url) {
             $data['image_base64'] = null;
         }
 
         $product->update($data);
 
-        ActivityLog::log('updated', 'Product', $product->id, $old, $data);
+        if ($newStock !== $oldStock) {
+            $this->stockService->adjustStock(
+                $product,
+                'product',
+                $product->id,
+                'set',
+                $newStock,
+                'Penyesuaian stok dari form edit produk.',
+                auth()->id(),
+                'adjustment',
+            );
+        }
+
+        ActivityLog::log('updated', 'Product', $product->id, $old, array_merge($data, ['stock' => $newStock]));
         $this->configService->flushProduct($product->slug);
 
         return redirect()->route('admin.products.index')

@@ -8,12 +8,16 @@ use App\Models\DeviceModel;
 use App\Models\Product;
 use App\Models\ProductPrintSide;
 use App\Models\ProductVariant;
+use App\Services\StockService;
 use App\Services\StudioConfigService;
 use Illuminate\Http\Request;
 
 class ProductStudioConfigController extends Controller
 {
-    public function __construct(private StudioConfigService $configService) {}
+    public function __construct(
+        private StudioConfigService $configService,
+        private StockService $stockService,
+    ) {}
 
     public function edit(Product $product)
     {
@@ -94,20 +98,38 @@ class ProductStudioConfigController extends Controller
             'color_name' => 'required|string|max:60',
             'color_hex' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'size' => 'required|string|max:30',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0|max:1000000',
+            'low_stock_threshold' => 'nullable|integer|min:0|max:1000000',
             'additional_price' => 'nullable|integer|min:0',
         ]);
+
+        $initialStock = (int) $data['stock'];
 
         $variant = $product->variants()->create([
             'color_name' => $data['color_name'],
             'color_hex' => $data['color_hex'],
             'size' => $data['size'],
-            'stock' => $data['stock'],
+            'stock' => 0,
+            'low_stock_threshold' => $data['low_stock_threshold'] ?? 5,
             'additional_price' => $data['additional_price'] ?? 0,
             'sku' => strtoupper(substr($product->slug, 0, 3) . '-' . $data['color_name'] . '-' . $data['size']),
         ]);
 
-        ActivityLog::log('created', 'ProductVariant', $variant->id, [], $variant->toArray());
+        if ($initialStock > 0) {
+            $this->stockService->adjustStock(
+                $product,
+                'variant',
+                $variant->id,
+                'set',
+                $initialStock,
+                'Stok awal varian saat dibuat.',
+                auth()->id(),
+                'in',
+                'stock_initial',
+            );
+        }
+
+        ActivityLog::log('created', 'ProductVariant', $variant->id, [], array_merge($variant->toArray(), ['stock' => $initialStock]));
         $this->configService->flushProduct($product->slug);
 
         return back()->with('success', "Varian {$variant->color_name} ({$variant->size}) ditambahkan.");
