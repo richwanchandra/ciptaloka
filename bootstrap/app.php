@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust all proxies so Railway's HTTPS termination is forwarded correctly.
+        // Without this, route() helpers generate http:// URLs and the browser
+        // blocks form POSTs from an https page to a mixed-content http action.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'admin'       => \App\Http\Middleware\AdminMiddleware::class,
             'super_admin' => \App\Http\Middleware\SuperAdminMiddleware::class,

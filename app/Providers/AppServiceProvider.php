@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\SupportTicket;
 use App\Services\CustomerSessionService;
 use App\Services\StockService;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,6 +16,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Force https:// scheme in production so all generated URLs (forms, redirects,
+        // assets) match the scheme Railway serves the site on. Without this, route()
+        // returns http:// which triggers mixed-content blocks in the browser.
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
+
         View::composer(['components.navbar', 'components.layouts.app', 'layouts.app'], function ($view) {
             try {
                 $svc = app(CustomerSessionService::class);
