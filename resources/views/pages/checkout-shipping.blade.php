@@ -1,5 +1,11 @@
 <x-layouts.app title="Opsi Pengiriman">
 
+    @php
+        $selectedShippingOption = collect($shippingOptions)->firstWhere('courier', $cart->courier ?? 'JNE');
+        $initialShippingCost = (int) ($selectedShippingOption['raw_price'] ?? 15000);
+        $initialInsuranceFee = ($cart->insurance_fee ?? 1000) > 0 ? 1000 : 0;
+    @endphp
+
     <x-navbar variant="subpage" title="Opsi Pengiriman" :backUrl="route('checkout.address')" />
 
     <form id="checkout-shipping-form" method="POST" action="{{ route('checkout.shipping.select') }}"
@@ -11,7 +17,8 @@
               subtotal: {{ $summary['subtotal'] ?? 59000 }},
               get totalShipping() { return (this.courierCosts[this.selectedCourier] || 15000) + (this.insuranceIncluded ? 1000 : 0); },
               formatRupiah(num) { return 'Rp' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-          }">
+          }"
+          @change="$nextTick(() => $dispatch('shipping-total-change', { total: formatRupiah(subtotal + totalShipping) }))">
         @csrf
 
         <x-stepper :step="3" />
@@ -91,6 +98,11 @@
                    class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#f26b45]">
         </div>
 
+        <div class="hidden md:flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+            <span class="text-xs font-semibold text-slate-600">Total setelah ongkir dan asuransi</span>
+            <span class="text-sm font-extrabold text-[#191c1d]" x-text="formatRupiah(subtotal + totalShipping)">Rp{{ number_format(($summary['subtotal'] ?? 59000) + $initialShippingCost + $initialInsuranceFee, 0, ',', '.') }}</span>
+        </div>
+
         <div class="hidden md:flex justify-end">
             <button type="submit"
                     class="px-6 h-11 bg-[#f26b45] hover:bg-[#e0552f] text-white font-bold text-sm rounded-xl shadow-md">
@@ -101,7 +113,7 @@
 
     @section('bottom-bar')
         <div class="block md:hidden">
-            <x-sticky-dock total="Rp{{ number_format(($summary['subtotal'] ?? 59000) + ($cart->shipping_cost ?? 15000) + ($cart->insurance_fee ?? 1000), 0, ',', '.') }}"
+            <x-sticky-dock dynamic-total total="Rp{{ number_format(($summary['subtotal'] ?? 59000) + $initialShippingCost + $initialInsuranceFee, 0, ',', '.') }}"
                            originalTotal=""
                            discountBadge="Pilih Kurir & Lanjutkan"
                            btnText="Lanjut ke Pembayaran"

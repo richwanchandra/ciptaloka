@@ -9,10 +9,11 @@
     'showDiscount' => true,
     'disabled' => false,
     'disabledText' => '',
+    'dynamicTotal' => false,
 ])
 
 <!-- Sticky Bottom Checkout Action Dock (Figma 102:249) -->
-<aside class="fixed inset-x-0 bottom-0 left-1/2 z-[80] w-full max-w-[420px] -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100 md:sticky md:inset-auto md:left-auto md:w-full md:max-w-none md:translate-x-0 md:z-40">
+<aside @if($dynamicTotal) x-data="{ dynamicDockTotal: {{ Js::from($total) }} }" @shipping-total-change.window="dynamicDockTotal = $event.detail.total" @endif class="fixed inset-x-0 bottom-0 left-1/2 z-[80] w-full max-w-[420px] -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_20px_0px_rgba(0,0,0,0.08)] border-t border-slate-100 md:sticky md:inset-auto md:left-auto md:w-full md:max-w-none md:translate-x-0 md:z-40">
     <div class="flex items-center justify-between gap-3">
         <!-- Left Price Summary Deck -->
         <div class="flex flex-col">
@@ -24,7 +25,11 @@
             </div>
             
             <div class="text-xl font-extrabold text-[#191c1d] tracking-tight leading-tight">
-                <span x-text="pointsApplied ? '{{ $total }}' : '{{ $originalTotal }}'">{{ $total }}</span>
+                @if($dynamicTotal)
+                    <span x-text="dynamicDockTotal">{{ $total }}</span>
+                @else
+                    <span x-text="pointsApplied ? '{{ $total }}' : '{{ $originalTotal }}'">{{ $total }}</span>
+                @endif
             </div>
 
             @if($discountBadge && $showDiscount)
