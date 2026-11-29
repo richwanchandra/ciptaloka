@@ -15,34 +15,52 @@ class CustomerSessionService
             return auth()->user();
         }
 
+        // Prototype fallback: use the demo customer so addresses always have a user_id
         return User::where('email', 'budi@ciptaloka.com')->first()
-            ?? User::where('role', 'customer')->first()
-            ?? User::first();
+            ?? User::where('role', 'customer')->orderBy('id')->first()
+            ?? User::orderBy('id')->first();
     }
 
     public function activeCart(bool $createIfMissing = false): ?Cart
     {
+        // Real authenticated user
         if (auth()->check()) {
-            $cart = Cart::where('user_id', auth()->id())->first();
+            $cart = Cart::where('user_id', auth()->id())->latest('id')->first();
+
+            // Merge any pending guest cart into the user cart
             $guestToken = session('cart_token');
             if ($guestToken) {
                 $guestCart = Cart::where('session_token', $guestToken)->first();
                 if ($guestCart && $guestCart->id !== $cart?->id) {
                     if (! $cart) {
-                        $guestCart->update(['user_id' => auth()->id()]);
+                        $guestCart->update(['user_id' => auth()->id(), 'session_token' => null]);
                         $cart = $guestCart;
                     } else {
                         $guestCart->items()->update(['cart_id' => $cart->id]);
                         $guestCart->delete();
                     }
+                    session()->forget('cart_token');
                 }
             }
+
             if (! $cart && $createIfMissing) {
                 $cart = Cart::create(['user_id' => auth()->id()]);
             }
             return $cart;
         }
 
+        // Prototype fallback: when no real auth, use the prototype user's DB cart
+        // so that addresses (which are stored per user_id) stay consistent.
+        $protoUser = $this->activeUser();
+        if ($protoUser) {
+            $cart = Cart::where('user_id', $protoUser->id)->latest('id')->first();
+            if (! $cart && $createIfMissing) {
+                $cart = Cart::create(['user_id' => $protoUser->id]);
+            }
+            return $cart;
+        }
+
+        // Pure guest fallback (no user in DB at all)
         $token = session('cart_token');
         if (! $token && $createIfMissing) {
             $token = (string) Str::uuid();

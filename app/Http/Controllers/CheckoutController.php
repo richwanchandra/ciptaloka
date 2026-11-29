@@ -26,52 +26,71 @@ class CheckoutController extends Controller
         $cart = $this->customerSession->activeCart(true);
         $summary = $this->customerSession->summarizeCart($cart, $user);
 
-        $dbAddresses = $user
-            ? Address::where('user_id', $user->id)->orderByDesc('is_primary')->latest()->get()
-            : collect();
+        // Addresses tied to this user, or any address stored in this session cart
+        if ($user) {
+            $dbAddresses = Address::where('user_id', $user->id)
+                ->orderByDesc('is_primary')
+                ->latest()
+                ->get();
+        } else {
+            // No user at all — show any address stored in the current cart (session)
+            $dbAddresses = $cart && $cart->address_id
+                ? Address::where('id', $cart->address_id)->get()
+                : collect();
+        }
 
-        $selectedAddressId = $cart->address_id ?: ($dbAddresses->first()?->id);
+        $selectedAddressId = $cart?->address_id ?: $dbAddresses->first()?->id;
 
         return view('pages.checkout-address', [
-            'addresses' => $dbAddresses,
+            'addresses'         => $dbAddresses,
             'selectedAddressId' => $selectedAddressId,
-            'subtotal' => $summary['subtotal'],
+            'subtotal'          => $summary['subtotal'],
         ]);
     }
 
     public function storeAddress(Request $request)
     {
         $data = $request->validate([
-            'label' => 'nullable|string|max:60',
+            'label'          => 'nullable|string|max:60',
             'recipient_name' => 'required|string|max:120',
-            'phone' => 'required|string|max:35',
-            'full_address' => 'required|string|max:500',
-            'city' => 'required|string|max:120',
-            'postal_code' => 'required|string|max:20',
-            'is_primary' => 'boolean',
+            'phone'          => 'required|string|max:35',
+            'full_address'   => 'required|string|max:500',
+            'city'           => 'required|string|max:120',
+            'postal_code'    => 'required|string|max:20',
+            'is_primary'     => 'nullable|in:0,1',
         ]);
 
         $user = $this->customerSession->activeUser();
         $cart = $this->customerSession->activeCart(true);
 
-        if ($request->boolean('is_primary') && $user) {
+        // Determine whether this will be the primary address
+        $existingCount = $user ? Address::where('user_id', $user->id)->count() : 0;
+        $makePrimary   = $request->input('is_primary') === '1' || $existingCount === 0;
+
+        // Reset any existing primary if this one is being set as primary
+        if ($makePrimary && $user) {
             Address::where('user_id', $user->id)->update(['is_primary' => false]);
         }
 
         $address = Address::create([
-            'user_id' => $user?->id,
-            'label' => $data['label'] ?? 'Alamat Pengiriman',
+            'user_id'        => $user?->id,
+            'label'          => trim($data['label'] ?? '') ?: 'Rumah',
             'recipient_name' => $data['recipient_name'],
-            'phone' => $data['phone'],
-            'full_address' => $data['full_address'],
-            'city' => $data['city'],
-            'postal_code' => $data['postal_code'],
-            'is_primary' => $request->boolean('is_primary', $user ? ! Address::where('user_id', $user->id)->exists() : true),
+            'phone'          => $data['phone'],
+            'full_address'   => $data['full_address'],
+            'city'           => $data['city'],
+            'postal_code'    => $data['postal_code'],
+            'is_primary'     => $makePrimary,
         ]);
 
-        $cart->update(['address_id' => $address->id]);
+        // Auto-select the newly added address in the cart
+        if ($cart) {
+            $cart->update(['address_id' => $address->id]);
+        }
 
-        return back()->with('success', 'Alamat baru berhasil disimpan ke database.');
+        return redirect()
+            ->route('checkout.address')
+            ->with('success', 'Alamat "' . $address->recipient_name . '" berhasil disimpan!');
     }
 
     public function selectAddress(Request $request)
